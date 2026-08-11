@@ -11,6 +11,11 @@
   <title>Forge — Deine tägliche Praxis</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
+  <!-- iOS ignoriert Manifest-Icons und kann kein SVG: ohne diese Zeile
+       landet ein Screenshot der Seite als Symbol auf dem Home-Bildschirm. -->
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <meta name="apple-mobile-web-app-title" content="Forge">
   <style>
     :root{
       color-scheme:dark;
@@ -283,20 +288,48 @@
     .progress-stat span{font-size:10px;color:var(--quiet);letter-spacing:.14em;text-transform:uppercase;font-weight:750}
     .progress-stat strong{display:block;font-size:40px;letter-spacing:-.055em;margin-top:18px}
     .progress-stat small{display:block;color:var(--muted);font-size:11px;margin-top:6px;line-height:1.45}
+    /* Kompakter Seitenkopf: die Zahlen sollen zuerst zu sehen sein, nicht die Schlagzeile */
+    .page-head{padding:6px 0 20px;border-bottom:1px solid var(--line);margin-bottom:18px}
+    .page-head h1{font-size:clamp(30px,6vw,50px);line-height:1.02;letter-spacing:-.05em;margin-top:10px}
+    .page-head h1 em{font-family:ui-serif,"Iowan Old Style","Times New Roman",serif;font-weight:500;color:var(--signal-soft)}
+    .heatmap{margin-top:14px}
+    .hm-months{display:flex;gap:2px;margin-bottom:5px}
+    .hm-months span{flex:1;min-width:0;font-size:9px;color:var(--quiet);letter-spacing:.04em;white-space:nowrap}
+    .hm-grid{display:flex;gap:2px}
+    .hm-col{display:flex;flex:1;min-width:0;flex-direction:column;gap:2px}
+    .hm-col i{display:block;width:100%;aspect-ratio:1;border-radius:2.5px;background:var(--surface-3);border:1px solid var(--line-soft)}
+    .hm-col i.lvl1{background:rgba(141,124,255,.55);border-color:transparent}
+    .hm-col i.lvl2{background:rgba(200,255,69,.5);border-color:transparent}
+    .hm-col i.lvl3{background:var(--signal);border-color:transparent}
+    .hm-col i.today{box-shadow:0 0 0 1.5px var(--text)}
+    .hm-col i.void{opacity:.25}
+    .hm-legend{display:flex;align-items:center;flex-wrap:wrap;gap:5px 6px;margin-top:14px;font-size:10px;color:var(--quiet)}
+    .hm-legend span{margin-right:6px}
+    .hm-legend i{display:block;width:11px;height:11px;border-radius:2.5px;background:var(--surface-3);border:1px solid var(--line-soft)}
+    .hm-legend i.lvl1{background:rgba(141,124,255,.55);border-color:transparent}
+    .hm-legend i.lvl2{background:rgba(200,255,69,.5);border-color:transparent}
+    .hm-legend i.lvl3{background:var(--signal);border-color:transparent}
+    .record-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px;margin-top:16px}
+    .record{padding:16px;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--canvas-soft)}
+    .record span{font-size:10px;color:var(--quiet);letter-spacing:.11em;text-transform:uppercase;font-weight:750}
+    .record strong{display:block;font-size:26px;letter-spacing:-.04em;margin-top:10px}
+    .record small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
     .chart-shell{margin-top:12px;padding:12px 0 0}
     .weight-chart{width:100%;height:auto;display:block;overflow:visible}
     .weight-chart .grid{stroke:var(--line);stroke-width:1}
     .weight-chart .goal{stroke:var(--violet);stroke-width:2;stroke-dasharray:7 8;opacity:.75}
     .weight-chart .area{fill:url(#weightArea)}
     .weight-chart .line{fill:none;stroke:var(--signal);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
-    .weight-chart .point{fill:var(--canvas);stroke:var(--signal);stroke-width:3}
+    .weight-chart .line.raw{stroke-width:1.6;opacity:.34}
+    .weight-chart .line.trend{stroke-width:4;stroke:var(--signal)}
+    .weight-chart .point{fill:var(--canvas);stroke:var(--signal);stroke-width:1.6;opacity:.55}
     .weight-chart text{fill:var(--quiet);font-size:11px;font-family:inherit}
     .week-bars{display:grid;grid-template-columns:repeat(8,1fr);align-items:end;gap:8px;height:180px;padding-top:16px}
     .week-bar{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:8px}
     .week-bar i{display:block;width:100%;min-height:4px;border-radius:6px 6px 2px 2px;background:var(--surface-3);border:1px solid var(--line)}
     .week-bar i.hit{background:var(--signal);border-color:var(--signal)}
     .week-bar span{font-size:9px;color:var(--quiet)}
-    .hold-bars{display:flex;align-items:flex-end;gap:8px;height:150px;padding-top:12px}
+    .hold-bars{display:flex;align-items:flex-end;gap:8px;height:172px;padding-top:22px}
     .hold-bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:7px;height:100%}
     .hold-bar i{display:block;width:100%;max-width:48px;border-radius:7px 7px 2px 2px;background:linear-gradient(180deg,var(--violet),#5546c8)}
     .hold-bar span{font-size:9px;color:var(--quiet)}
@@ -425,6 +458,27 @@
     .breath-config h2{font-size:28px;letter-spacing:-.045em;margin-bottom:7px}
     .breath-config>p{font-size:12px;color:var(--muted);line-height:1.55;margin-bottom:22px}
     .safety-note{padding:14px;border:1px solid rgba(255,112,107,.26);background:rgba(255,112,107,.07);border-radius:14px;color:#efb0ae;font-size:11px;line-height:1.5;margin-top:14px}
+    .setup-list{display:grid;gap:14px}
+    .setup-exercise{padding:16px;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--canvas-soft)}
+    .exercise-toggles{margin-top:22px;padding-top:20px;border-top:1px solid var(--line)}
+    .pill{display:inline-block;margin:0 7px 7px 0;min-height:38px;padding:0 15px;border:1px solid var(--line);border-radius:999px;background:var(--surface-2);color:var(--quiet);font-size:12px;font-weight:700;cursor:pointer;transition:all .16s ease}
+    .pill.on{background:var(--signal);border-color:var(--signal);color:#0a0b0d}
+    .workout-progress{height:4px;border-radius:999px;background:var(--surface-3);overflow:hidden;margin:0 0 18px}
+    .workout-progress i{display:block;height:100%;background:var(--signal);transition:width .3s ease}
+    .rest-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 18px;margin-bottom:18px;border:1px solid rgba(200,255,69,.28);background:rgba(200,255,69,.07);border-radius:var(--radius-md)}
+    .rest-bar strong{display:block;font-size:30px;letter-spacing:-.04em;margin-top:4px}
+    .ios-hint{grid-column:1/-1;padding:12px 14px;border:1px solid rgba(104,231,241,.24);background:rgba(104,231,241,.07);border-radius:12px;color:#9fe4ea;font-size:11px;line-height:1.5}
+    input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:34px;background:transparent;cursor:pointer}
+    input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:999px;background:var(--surface-3);border:1px solid var(--line)}
+    input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:24px;height:24px;margin-top:-10px;border-radius:50%;background:var(--signal);border:0}
+    input[type=range]::-moz-range-track{height:6px;border-radius:999px;background:var(--surface-3);border:1px solid var(--line)}
+    input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--signal);border:0}
+    .breath-paused{width:min(100%,620px);margin:auto;text-align:center}
+    .breath-paused h1{font-size:clamp(46px,9vw,80px);line-height:.9;letter-spacing:-.06em;margin:14px 0 18px}
+    .breath-paused h1 em{font-family:ui-serif,"Iowan Old Style",serif;font-weight:500;color:var(--signal-soft)}
+    .breath-paused .eyebrow{justify-content:center}
+    .breath-paused p{max-width:420px;margin:0 auto;font-size:13px;line-height:1.6}
+    .breath-paused .form-actions{justify-content:center}
     .breath-live{flex:1;display:flex;flex-direction:column;min-height:calc(100vh - 70px)}
     .breath-live-head{display:flex;justify-content:space-between;align-items:center;gap:18px}
     .round-track{display:flex;gap:6px}
@@ -482,21 +536,33 @@
       .topbar{min-height:76px}
       main{padding-top:18px}
       .hero-grid,.panel-grid,.log-columns,.breath-setup{grid-template-columns:1fr}
-      .hero-main{min-height:480px;padding:26px;border-radius:30px 30px 30px 8px}
-      .hero-copy{margin:46px 0 36px}
-      .hero-copy h1{font-size:clamp(52px,17vw,76px)}
+      .hero-main{min-height:0;padding:24px;border-radius:30px 30px 30px 8px}
+      .hero-copy{margin:26px 0 26px}
+      .hero-copy h1{font-size:clamp(44px,13vw,62px)}
+      .hero-copy p{font-size:13px;margin-top:14px}
+      .week-card{min-height:0;padding:20px}
+      .week-number{font-size:52px;margin:16px 0 8px}
       .hero-bottom{align-items:flex-end;flex-direction:column}
       .hero-bottom{width:100%}
       .hero-bottom .button{width:100%}
-      .week-card{min-height:300px;border-radius:8px 30px 30px 30px}
+      .week-card{border-radius:8px 30px 30px 30px}
       .section-block{margin-top:42px}
       .section-head{align-items:flex-start;flex-direction:column}
       .section-head p{text-align:left}
       .practice-row{grid-template-columns:34px minmax(0,1fr);gap:12px;min-height:124px}
       .practice-state{grid-column:2;justify-content:flex-start;min-width:0}
-      .micro-grid,.progress-grid{grid-template-columns:1fr}
+      /* Kennzahlen bleiben auch auf dem Telefon nebeneinander lesbar –
+         eine Zahl pro Bildschirm war das eigentliche Übersichtsproblem. */
+      .micro-grid,.progress-grid{grid-template-columns:repeat(2,1fr)}
+      .progress-stat{padding:16px;border-radius:var(--radius-md)}
+      .progress-stat strong{font-size:30px;margin-top:12px}
+      .micro-card{padding:16px;min-height:0}
+      .micro-card strong{font-size:22px;margin-top:12px}
       .micro-card,.micro-card:first-child,.micro-card:last-child{border-radius:18px}
-      .page-intro h1{font-size:clamp(52px,17vw,78px)}
+      .page-intro{padding:14px 0 22px;margin-bottom:18px}
+      .page-intro h1{font-size:clamp(34px,9vw,52px);line-height:1}
+      .page-intro p{font-size:13px;margin-top:14px}
+      .record strong{font-size:22px}
       .panel{padding:20px}
       .promotion-note{align-items:flex-start;flex-direction:column}
       .form-grid{grid-template-columns:1fr}
@@ -583,19 +649,77 @@
       const KEY='forge_fit_v2';
       const OLD_KEY='jbris_fit_v1';
       const DAY_NAMES=['So','Mo','Di','Mi','Do','Fr','Sa'];
-      const PUSH_VARIANTS=[
-        {id:'wall',label:'Wand-Liegestütz'},
-        {id:'incline',label:'Erhöhte Liegestütze'},
-        {id:'knees',label:'Knie-Liegestütze'},
-        {id:'full',label:'Klassische Liegestütze'},
-        {id:'close',label:'Enge Liegestütze'}
-      ];
-      const SIT_VARIANTS=[
-        {id:'curl',label:'Kontrollierter Curl-up'},
-        {id:'half',label:'Halber Sit-up'},
-        {id:'full',label:'Klassischer Sit-up'},
-        {id:'tempo',label:'Langsamer Tempo-Sit-up'}
-      ];
+      const IS_IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+      /* Übungsregister. Jede Übung trägt ihre eigene Progression, damit
+         Neues ergänzt werden kann, ohne die Logik anzufassen.
+         unit 'reps' zählt Wiederholungen, 'seconds' hält eine Position. */
+      const EXERCISES={
+        pushups:{
+          label:'Liegestütze',short:'Druck',unit:'reps',step:1,cap:14,setsCap:3,
+          hint:'Körper bleibt eine Linie, Ellbogen nah am Rumpf.',
+          defaultVariant:'incline',defaultComfort:6,minStart:2,maxStart:12,
+          variants:[
+            {id:'wall',label:'Wand-Liegestütz'},
+            {id:'incline',label:'Erhöhte Liegestütze'},
+            {id:'knees',label:'Knie-Liegestütze'},
+            {id:'full',label:'Klassische Liegestütze'},
+            {id:'close',label:'Enge Liegestütze'},
+            {id:'archer',label:'Archer-Liegestütze'}
+          ]
+        },
+        squats:{
+          label:'Kniebeugen',short:'Beine',unit:'reps',step:1,cap:20,setsCap:3,
+          hint:'Fersen bleiben am Boden, Knie zeigen über die Zehen.',
+          defaultVariant:'chair',defaultComfort:10,minStart:4,maxStart:16,
+          variants:[
+            {id:'chair',label:'Kniebeuge zum Stuhl'},
+            {id:'half',label:'Halbe Kniebeuge'},
+            {id:'full',label:'Klassische Kniebeuge'},
+            {id:'split',label:'Split-Kniebeuge'},
+            {id:'jump',label:'Sprung-Kniebeuge'}
+          ]
+        },
+        rows:{
+          label:'Rudern',short:'Zug',unit:'reps',step:1,cap:14,setsCap:3,
+          hint:'Schulterblätter zuerst zusammenziehen, dann die Arme.',
+          defaultVariant:'superman',defaultComfort:8,minStart:3,maxStart:12,
+          variants:[
+            {id:'superman',label:'Superman am Boden'},
+            {id:'towel',label:'Handtuch-Rudern im Stand'},
+            {id:'table',label:'Rudern unter dem Tisch'},
+            {id:'low',label:'Tiefes Tisch-Rudern'},
+            {id:'single',label:'Einarmiges Rudern'}
+          ]
+        },
+        situps:{
+          label:'Sit-ups',short:'Rumpf',unit:'reps',step:1,cap:18,setsCap:3,
+          hint:'Wirbel für Wirbel abrollen, nicht am Nacken ziehen.',
+          defaultVariant:'curl',defaultComfort:8,minStart:3,maxStart:15,
+          variants:[
+            {id:'curl',label:'Kontrollierter Curl-up'},
+            {id:'half',label:'Halber Sit-up'},
+            {id:'full',label:'Klassischer Sit-up'},
+            {id:'tempo',label:'Langsamer Tempo-Sit-up'},
+            {id:'bicycle',label:'Fahrrad-Crunch'}
+          ]
+        },
+        plank:{
+          label:'Unterarmstütz',short:'Halten',unit:'seconds',step:5,cap:90,setsCap:2,
+          hint:'Becken leicht einrollen, ruhig weiteratmen.',
+          defaultVariant:'knees',defaultComfort:30,minStart:10,maxStart:45,
+          variants:[
+            {id:'knees',label:'Unterarmstütz auf Knien'},
+            {id:'full',label:'Klassischer Unterarmstütz'},
+            {id:'leg',label:'Stütz mit angehobenem Bein'},
+            {id:'side',label:'Seitstütz'}
+          ]
+        }
+      };
+      const EXERCISE_ORDER=['pushups','squats','rows','situps','plank'];
+      const CORE_EXERCISES=['pushups','situps'];   // was frühere Fassungen kannten
+      const variantsOf=kind=>(EXERCISES[kind]||EXERCISES.pushups).variants;
+      const unitOf=kind=>(EXERCISES[kind]||EXERCISES.pushups).unit;
+      const formatAmount=(kind,value)=>unitOf(kind)==='seconds'?`${value} s`:String(value);
       const TEMPOS={
         gentle:{label:'Sanft',inhale:3200,release:1600},
         classic:{label:'Klassisch',inhale:2700,release:1300},
@@ -635,7 +759,7 @@
         return `${minutes}:${String(safe%60).padStart(2,'0')}`;
       };
       const variantLabel=(kind,id)=>{
-        const list=kind==='pushups'?PUSH_VARIANTS:SIT_VARIANTS;
+        const list=variantsOf(kind);
         return (list.find(item=>item.id===id)||list[0]).label;
       };
       const makeSchedule=(frequency,startDate)=>{
@@ -643,15 +767,19 @@
         const offsets=frequency===3?[0,2,4]:[0,3];
         return [...new Set(offsets.map(offset=>(first+offset)%7))].sort((a,b)=>a-b);
       };
-      const exerciseDefaults=(kind)=>({
-        variant:kind==='pushups'?'incline':'curl',
-        comfortable:kind==='pushups'?6:8,
-        target:kind==='pushups'?3:4,
-        sets:2,
-        successes:0,
-        hardSessions:0,
-        promotionReady:false
-      });
+      const exerciseDefaults=kind=>{
+        const spec=EXERCISES[kind]||EXERCISES.pushups;
+        return {
+          variant:spec.defaultVariant,
+          comfortable:spec.defaultComfort,
+          target:clamp(Math.round(spec.defaultComfort*.55/spec.step)*spec.step,spec.minStart,spec.maxStart),
+          sets:2,
+          successes:0,
+          hardSessions:0,
+          promotionReady:false,
+          enabled:CORE_EXERCISES.includes(kind)
+        };
+      };
       const defaultState=()=>({
         version:2,
         createdAt:iso(),
@@ -663,8 +791,9 @@
           startDate:null,
           frequency:2,
           schedule:[],
-          exercises:{pushups:exerciseDefaults('pushups'),situps:exerciseDefaults('situps')},
-          sessions:[]
+          exercises:Object.fromEntries(EXERCISE_ORDER.map(kind=>[kind,exerciseDefaults(kind)])),
+          sessions:[],
+          restSeconds:45
         },
         breath:{
           settings:{breaths:30,rounds:3,recovery:15,tempo:'gentle',sound:true,voice:false,volume:.55},
@@ -674,16 +803,18 @@
       });
       const normalExercise=(raw,kind)=>{
         const base=exerciseDefaults(kind);
-        const validVariants=(kind==='pushups'?PUSH_VARIANTS:SIT_VARIANTS).map(item=>item.id);
+        const spec=EXERCISES[kind]||EXERCISES.pushups;
+        const ceiling=spec.unit==='seconds'?300:60;
         if(!raw||typeof raw!=='object') return base;
         return {
-          variant:validVariants.includes(raw.variant)?raw.variant:base.variant,
-          comfortable:clamp(Math.round(Number(raw.comfortable)||base.comfortable),1,80),
-          target:clamp(Math.round(Number(raw.target)||base.target),1,30),
+          variant:variantsOf(kind).some(item=>item.id===raw.variant)?raw.variant:base.variant,
+          comfortable:clamp(Math.round(Number(raw.comfortable)||base.comfortable),1,ceiling),
+          target:clamp(Math.round(Number(raw.target)||base.target),1,ceiling),
           sets:clamp(Math.round(Number(raw.sets)||base.sets),1,4),
           successes:clamp(Math.round(Number(raw.successes)||0),0,2),
           hardSessions:clamp(Math.round(Number(raw.hardSessions)||0),0,2),
-          promotionReady:Boolean(raw.promotionReady)
+          promotionReady:Boolean(raw.promotionReady),
+          enabled:has(raw,'enabled')?Boolean(raw.enabled):base.enabled
         };
       };
       const normalizeState=raw=>{
@@ -711,25 +842,35 @@
         base.strength.frequency=[2,3].includes(Number(strength.frequency))?Number(strength.frequency):2;
         base.strength.schedule=Array.isArray(strength.schedule)?strength.schedule.map(Number).filter(day=>day>=0&&day<=6):[];
         if(!base.strength.schedule.length&&base.strength.startDate) base.strength.schedule=makeSchedule(base.strength.frequency,base.strength.startDate);
-        base.strength.exercises.pushups=normalExercise(strength.exercises&&strength.exercises.pushups,'pushups');
-        base.strength.exercises.situps=normalExercise(strength.exercises&&strength.exercises.situps,'situps');
+        base.strength.restSeconds=clamp(Math.round(Number(strength.restSeconds)||45),0,180);
+        EXERCISE_ORDER.forEach(kind=>{
+          base.strength.exercises[kind]=normalExercise(strength.exercises&&strength.exercises[kind],kind);
+        });
+        // Mindestens eine Übung muss aktiv sein, sonst wäre der Plan leer
+        if(base.strength.setup&&!EXERCISE_ORDER.some(kind=>base.strength.exercises[kind].enabled)){
+          CORE_EXERCISES.forEach(kind=>{base.strength.exercises[kind].enabled=true});
+        }
         base.strength.sessions=(Array.isArray(strength.sessions)?strength.sessions:[]).flatMap(session=>{
           if(!session||!validDate(session.date)) return [];
           const cleanExercise=(entry,kind)=>({
-            variant:(kind==='pushups'?PUSH_VARIANTS:SIT_VARIANTS).some(item=>item.id===entry?.variant)?entry.variant:exerciseDefaults(kind).variant,
+            variant:variantsOf(kind).some(item=>item.id===entry?.variant)?entry.variant:exerciseDefaults(kind).variant,
             target:clamp(Math.round(Number(entry?.target)||1),1,1000),
             sets:(Array.isArray(entry?.sets)?entry.sets:[]).map(Number).filter(value=>Number.isFinite(value)&&value>=0&&value<=1000).map(Math.round)
           });
+          const exercises={};
+          // Nur tatsächlich Trainiertes speichern – alte Sessions kennen nur zwei Übungen
+          EXERCISE_ORDER.forEach(kind=>{
+            const entry=session.exercises&&session.exercises[kind];
+            if(entry) exercises[kind]=cleanExercise(entry,kind);
+          });
+          if(!Object.keys(exercises).length) return [];
           return [{
             id:String(session.id||uid()),
             date:session.date,
             timestamp:String(session.timestamp||`${session.date}T12:00:00`),
             mode:session.mode==='minimum'?'minimum':'full',
             effort:['easy','good','hard'].includes(session.effort)?session.effort:'good',
-            exercises:{
-              pushups:cleanExercise(session.exercises&&session.exercises.pushups,'pushups'),
-              situps:cleanExercise(session.exercises&&session.exercises.situps,'situps')
-            }
+            exercises
           }];
         }).sort((a,b)=>a.timestamp.localeCompare(b.timestamp));
         const breath=raw.breath&&typeof raw.breath==='object'?raw.breath:{};
@@ -783,6 +924,7 @@
               situps:{variant:'full',target:Number(sit[date])||0,sets:Number(sit[date])>0?[Number(sit[date])]:[]}
             }
           }));
+          CORE_EXERCISES.forEach(kind=>{next.strength.exercises[kind].enabled=true});
         }
         next.breath.sessions=(Array.isArray(old&&old.wimhof)?old.wimhof:[]).flatMap(session=>validDate(session.date)&&Array.isArray(session.holds)?[{
           id:uid(),date:session.date,timestamp:`${session.date}T08:00:00`,holds:session.holds,breaths:30,rounds:session.rounds||session.holds.length,tempo:'gentle'
@@ -813,6 +955,11 @@
       let toastTimer=null;
       let audioContext=null;
       let masterGain=null;
+      let audioBus=null;
+      let silentSink=null;
+      let drone=null;
+      let previewTimer=null;
+      let restTimer=null;
       let wakeLock=null;
 
       const saveState=()=>{
@@ -877,7 +1024,10 @@
         if(!candidates.length) return null;
         return Math.round((latest.value-candidates[candidates.length-1].value)*10)/10;
       };
-      const totalFor=(session,kind)=>session.exercises[kind].sets.reduce((sum,value)=>sum+value,0);
+      const activeKinds=()=>EXERCISE_ORDER.filter(kind=>state.strength.exercises[kind].enabled);
+      const totalFor=(session,kind)=>(session.exercises[kind]?session.exercises[kind].sets:[]).reduce((sum,value)=>sum+value,0);
+      const sessionVolume=session=>Object.keys(session.exercises).reduce((sum,kind)=>sum+(unitOf(kind)==='seconds'?0:totalFor(session,kind)),0);
+      const sessionHoldTime=session=>Object.keys(session.exercises).reduce((sum,kind)=>sum+(unitOf(kind)==='seconds'?totalFor(session,kind):0),0);
       const nextStrengthDate=()=>{
         for(let offset=0;offset<14;offset++){
           const date=addDays(today,offset);
@@ -916,7 +1066,11 @@
         const heroCopy=ready?'Die geplante Praxis ist erledigt. Morgen beginnt nicht bei null, sondern auf dem Fundament von heute.':status.done?'Der erste Schritt ist gemacht. Schließe die nächste kleine Einheit ab, solange die Schwelle niedrig ist.':'Nicht auf Motivation warten. Starte mit dem kleinsten klaren Schritt; der Rest darf danach entstehen.';
         const nextLabel=!status.breathDone?'Atemsession starten':status.strengthDue&&!status.strengthDone?'Krafteinheit starten':ready?'Fortschritt ansehen':'Routine öffnen';
         const strengthTitle=!state.strength.setup?'Kraftplan einrichten':status.strengthDue?(status.strengthDone?'Kraft erledigt':'Kraft · heute geplant'):'Regeneration';
-        const strengthCopy=!state.strength.setup?'Ein kurzer Einstiegstest baut deinen persönlichen Startpunkt.':status.strengthDue?`${state.strength.exercises.pushups.sets} × ${state.strength.exercises.pushups.target} ${variantLabel('pushups',state.strength.exercises.pushups.variant)} · ${state.strength.exercises.situps.sets} × ${state.strength.exercises.situps.target} ${variantLabel('situps',state.strength.exercises.situps.variant)}`:`Nächste Krafteinheit ${formatDate(nextStrengthDate(),{weekday:'long',day:'2-digit',month:'short'})}. Erholung ist Teil des Plans.`;
+        const planLine=()=>activeKinds().map(kind=>{
+          const exercise=state.strength.exercises[kind];
+          return `${exercise.sets} × ${formatAmount(kind,exercise.target)} ${EXERCISES[kind].label}`;
+        }).join(' · ');
+        const strengthCopy=!state.strength.setup?'Ein kurzer Einstiegstest baut deinen persönlichen Startpunkt.':status.strengthDue?planLine():`Nächste Krafteinheit ${formatDate(nextStrengthDate(),{weekday:'long',day:'2-digit',month:'short'})}. Erholung ist Teil des Plans.`;
         const alcoholText=has(state.alcohol,today)?(state.alcohol[today]===0?'Trocken bestätigt':`${state.alcohol[today]} Drinks`):'Noch kein Check-in';
         document.getElementById('todayView').innerHTML=`
           <div class="hero-grid">
@@ -971,12 +1125,23 @@
               <section class="panel wide">
                 <div class="panel-head"><div><div class="kicker">Schritt 01</div><h2>Deinen Startpunkt setzen</h2><p>Nach zwei sauberen Einheiten steigt nur eine kleine Stufe.</p></div></div>
                 <form id="strengthSetupForm">
-                  <div class="form-grid">
-                    <div class="field"><label for="setupPushVariant">Liegestütz-Variante</label><select id="setupPushVariant">${optionList(PUSH_VARIANTS,'incline')}</select></div>
-                    <div class="field"><label for="setupPushReps">Sauber und locker möglich</label><input id="setupPushReps" type="number" min="1" max="80" value="6" inputmode="numeric" required></div>
-                    <div class="field"><label for="setupSitVariant">Sit-up-Variante</label><select id="setupSitVariant">${optionList(SIT_VARIANTS,'curl')}</select></div>
-                    <div class="field"><label for="setupSitReps">Sauber und locker möglich</label><input id="setupSitReps" type="number" min="1" max="100" value="8" inputmode="numeric" required></div>
-                    <div class="field full"><label for="setupFrequency">Krafttage pro Woche</label><select id="setupFrequency"><option value="2">2 Tage · sanfter Aufbau</option><option value="3">3 Tage · regelmäßiger Rhythmus</option></select></div>
+                  <p class="muted" style="font-size:12px;line-height:1.6;margin-bottom:16px">Wähle die Übungen, die du wirklich machen willst. Push, Beine, Zug und Rumpf ergeben zusammen ein rundes Programm — du kannst aber jederzeit klein starten und später ergänzen.</p>
+                  <div class="setup-list">
+                    ${EXERCISE_ORDER.map(kind=>{
+                      const spec=EXERCISES[kind];
+                      const on=CORE_EXERCISES.includes(kind);
+                      return `<div class="setup-exercise">
+                        <label class="check-field"><input type="checkbox" data-setup-on="${kind}" ${on?'checked':''}><span><strong style="color:var(--text)">${spec.label}</strong> · ${spec.short}</span></label>
+                        <div class="form-grid" style="margin-top:12px">
+                          <div class="field"><label for="setupVariant-${kind}">Variante</label><select id="setupVariant-${kind}">${optionList(spec.variants,spec.defaultVariant)}</select></div>
+                          <div class="field"><label for="setupReps-${kind}">${spec.unit==='seconds'?'Locker haltbar (Sekunden)':'Sauber und locker möglich'}</label><input id="setupReps-${kind}" type="number" min="1" max="${spec.unit==='seconds'?300:100}" step="${spec.step}" value="${spec.defaultComfort}" inputmode="numeric"></div>
+                        </div>
+                      </div>`;
+                    }).join('')}
+                  </div>
+                  <div class="form-grid" style="margin-top:18px">
+                    <div class="field"><label for="setupFrequency">Krafttage pro Woche</label><select id="setupFrequency"><option value="2">2 Tage · sanfter Aufbau</option><option value="3">3 Tage · regelmäßiger Rhythmus</option></select></div>
+                    <div class="field"><label for="setupRest">Satzpause in Sekunden</label><input id="setupRest" type="number" min="0" max="180" step="5" value="45" inputmode="numeric"></div>
                   </div>
                   <div class="form-actions"><button class="button" type="submit">Persönlichen Plan starten</button></div>
                 </form>
@@ -986,20 +1151,22 @@
             </div>`;
           return;
         }
-        const push=state.strength.exercises.pushups;
-        const sit=state.strength.exercises.situps;
+        const kinds=activeKinds();
         const lastSessions=[...state.strength.sessions].reverse().slice(0,5);
         const schedule=DAY_NAMES.map((name,index)=>`<span class="day-chip ${state.strength.schedule.includes(index)?'on':''}">${name}</span>`).join('');
-        const promotions=[push.promotionReady?{kind:'pushups',label:'Liegestütz'}:null,sit.promotionReady?{kind:'situps',label:'Sit-up'}:null].filter(Boolean);
-        const renderExercise=(kind,exercise)=>`<div class="exercise-plan"><div><h3>${kind==='pushups'?'Liegestütze':'Sit-ups'}</h3><p>${variantLabel(kind,exercise.variant)} · Steigerung nach zwei sauberen Sessions${exercise.promotionReady?' · nächste Variante bereit':''}</p></div><div class="prescription"><strong>${exercise.sets} × ${exercise.target}</strong><span>Sätze × Wiederholungen</span><div class="success-track"><i class="${exercise.successes>0?'on':''}"></i><i class="${exercise.successes>1?'on':''}"></i></div></div></div>`;
+        const promotions=kinds.filter(kind=>state.strength.exercises[kind].promotionReady).map(kind=>({kind,label:EXERCISES[kind].label}));
+        const renderExercise=(kind,exercise)=>`<div class="exercise-plan"><div><h3>${EXERCISES[kind].label}</h3><p>${variantLabel(kind,exercise.variant)} · Steigerung nach zwei sauberen Sessions${exercise.promotionReady?' · nächste Variante bereit':''}</p></div><div class="prescription"><strong>${exercise.sets} × ${formatAmount(kind,exercise.target)}</strong><span>Sätze × ${unitOf(kind)==='seconds'?'Haltezeit':'Wiederholungen'}</span><div class="success-track"><i class="${exercise.successes>0?'on':''}"></i><i class="${exercise.successes>1?'on':''}"></i></div></div></div>`;
         document.getElementById('routineView').innerHTML=`
           <div class="page-intro"><div class="eyebrow">Dein System</div><h1>Rhythmus vor<br><em>Willenskraft.</em></h1><p>${state.strength.frequency} geplante Krafttage pro Woche. Erholung ist eingebaut, Mini-Einheiten erhalten die Gewohnheit und nur saubere vollständige Sessions treiben den Plan voran.</p></div>
           <div class="panel-grid">
             <section class="panel wide">
               <div class="panel-head"><div><div class="kicker">Aktueller Plan</div><h2>Nächste Einheit · etwa 6 Minuten</h2><p>${isStrengthDay(today)?'Heute ist ein geplanter Krafttag.':'Nächster geplanter Tag: '+formatDate(nextStrengthDate(),{weekday:'long',day:'2-digit',month:'long'})}</p></div><div class="schedule">${schedule}</div></div>
-              ${renderExercise('pushups',push)}
-              ${renderExercise('situps',sit)}
+              ${kinds.map(kind=>renderExercise(kind,state.strength.exercises[kind])).join('')}
               ${promotions.map(item=>`<div class="promotion-note"><p>${item.label}-Level gemeistert. Wechsle zur nächsten Variante; die Wiederholungen starten wieder bewusst niedriger.</p><button class="button small" type="button" data-action="promote-exercise" data-kind="${item.kind}">Nächste Variante</button></div>`).join('')}
+              <div class="exercise-toggles">
+                <div class="kicker" style="margin-bottom:10px">Übungen im Plan</div>
+                ${EXERCISE_ORDER.map(kind=>`<button class="pill ${state.strength.exercises[kind].enabled?'on':''}" type="button" data-action="toggle-exercise" data-kind="${kind}">${EXERCISES[kind].label}</button>`).join('')}
+              </div>
               <div class="form-actions">
                 <button class="button" type="button" data-action="start-workout">Volle Einheit starten</button>
                 <button class="button ghost" type="button" data-action="start-minimum">Minimalversion</button>
@@ -1017,25 +1184,86 @@
             </section>
             <section class="panel wide">
               <div class="panel-head"><div><div class="kicker">Letzte Einheiten</div><h2>Dein Verlauf</h2></div></div>
-              ${lastSessions.length?`<div class="history-list">${lastSessions.map(session=>`<div class="history-row"><div class="history-date">${formatDate(session.date,{day:'2-digit',month:'short',year:'2-digit'})}</div><div><div class="history-main">${session.mode==='minimum'?'Minimalversion':'Volle Einheit'}</div><div class="history-sub">${session.effort==='easy'?'Leicht':session.effort==='hard'?'Schwer':'Gut dosiert'}</div></div><div class="history-value">${totalFor(session,'pushups')} + ${totalFor(session,'situps')}</div></div>`).join('')}</div>`:'<div class="empty">Noch keine Einheit abgeschlossen.</div>'}
+              ${lastSessions.length?`<div class="history-list">${lastSessions.map(session=>`<div class="history-row"><div class="history-date">${formatDate(session.date,{day:'2-digit',month:'short',year:'2-digit'})}</div><div><div class="history-main">${session.mode==='minimum'?'Minimalversion':'Volle Einheit'}</div><div class="history-sub">${session.effort==='easy'?'Leicht':session.effort==='hard'?'Schwer':'Gut dosiert'}</div></div><div class="history-value">${sessionVolume(session)}${sessionHoldTime(session)?` · ${sessionHoldTime(session)}s`:''}</div></div>`).join('')}</div>`:'<div class="empty">Noch keine Einheit abgeschlossen.</div>'}
             </section>
           </div>`;
       };
 
+      /* Gleitender Durchschnitt über ein Zeitfenster. Tagesgewicht schwankt
+         durch Wasser und Darminhalt um mehr, als echte Veränderung ausmacht –
+         erst der Trend zeigt die Richtung. */
+      const weightTrend=entries=>{
+        const window=7;
+        return entries.map(entry=>{
+          const from=addDays(entry.date,-window);
+          const slice=entries.filter(item=>item.date<=entry.date&&item.date>from);
+          return {date:entry.date,value:slice.reduce((sum,item)=>sum+item.value,0)/slice.length};
+        });
+      };
       const renderWeightChart=()=>{
-        const entries=state.weights.slice(-16);
+        const entries=state.weights.slice(-90);
         if(entries.length<2) return '<div class="empty">Zwei Gewichtseinträge reichen für die erste Kurve.</div>';
-        const width=700,height=250,padX=34,padY=28;
+        const width=700,height=250,padX=38,padY=28;
         const values=[...entries.map(item=>item.value),state.weightGoal];
         let min=Math.min(...values),max=Math.max(...values);
         if(max-min<2){min-=1;max+=1}else{min-=.6;max+=.6}
-        const x=index=>padX+(index/(entries.length-1))*(width-padX*2);
+        // Echte Zeitachse: eine Messpause ist jetzt auch als Lücke sichtbar
+        const first=dayNumber(entries[0].date);
+        const span=Math.max(1,dayNumber(entries[entries.length-1].date)-first);
+        const x=date=>padX+((dayNumber(date)-first)/span)*(width-padX*2);
         const y=value=>padY+((max-value)/(max-min))*(height-padY*2);
-        const points=entries.map((item,index)=>`${x(index).toFixed(1)},${y(item.value).toFixed(1)}`).join(' ');
-        const area=`${x(0)},${height-padY} ${points} ${x(entries.length-1)},${height-padY}`;
-        const circles=entries.map((item,index)=>`<circle class="point" cx="${x(index)}" cy="${y(item.value)}" r="4"><title>${formatDate(item.date)} · ${item.value.toFixed(1)} kg</title></circle>`).join('');
-        return `<svg class="weight-chart" viewBox="0 0 ${width} ${height}" role="img" aria-label="Gewichtsverlauf"><defs><linearGradient id="weightArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c8ff45" stop-opacity=".25"/><stop offset="1" stop-color="#c8ff45" stop-opacity="0"/></linearGradient></defs><line class="grid" x1="${padX}" y1="${padY}" x2="${width-padX}" y2="${padY}"/><line class="grid" x1="${padX}" y1="${height-padY}" x2="${width-padX}" y2="${height-padY}"/><line class="goal" x1="${padX}" y1="${y(state.weightGoal)}" x2="${width-padX}" y2="${y(state.weightGoal)}"/><polygon class="area" points="${area}"/><polyline class="line" points="${points}"/>${circles}<text x="${padX}" y="${height-5}">${formatDate(entries[0].date,{day:'2-digit',month:'short'})}</text><text x="${width-padX}" y="${height-5}" text-anchor="end">${formatDate(entries[entries.length-1].date,{day:'2-digit',month:'short'})}</text><text x="${width-padX}" y="${Math.max(12,y(state.weightGoal)-8)}" text-anchor="end">Ziel ${state.weightGoal.toFixed(1)}</text></svg>`;
+        const points=entries.map(item=>`${x(item.date).toFixed(1)},${y(item.value).toFixed(1)}`).join(' ');
+        const trend=weightTrend(entries).map(item=>`${x(item.date).toFixed(1)},${y(item.value).toFixed(1)}`).join(' ');
+        const area=`${x(entries[0].date)},${height-padY} ${points} ${x(entries[entries.length-1].date)},${height-padY}`;
+        const circles=entries.map(item=>`<circle class="point" cx="${x(item.date).toFixed(1)}" cy="${y(item.value).toFixed(1)}" r="3.2"><title>${formatDate(item.date)} · ${item.value.toFixed(1)} kg</title></circle>`).join('');
+        // Monatsmarken statt nur Anfang und Ende
+        const marks=[];
+        for(let i=0;i<=span;i++){
+          const date=addDays(entries[0].date,i);
+          if(date.slice(-2)==='01'&&i>0&&i<span) marks.push(`<line class="grid" x1="${x(date).toFixed(1)}" y1="${padY}" x2="${x(date).toFixed(1)}" y2="${height-padY}" opacity=".5"/><text x="${x(date).toFixed(1)}" y="${height-5}" text-anchor="middle">${formatDate(date,{month:'short'})}</text>`);
+        }
+        return `<svg class="weight-chart" viewBox="0 0 ${width} ${height}" role="img" aria-label="Gewichtsverlauf mit Sieben-Tage-Trend"><defs><linearGradient id="weightArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c8ff45" stop-opacity=".25"/><stop offset="1" stop-color="#c8ff45" stop-opacity="0"/></linearGradient></defs><line class="grid" x1="${padX}" y1="${padY}" x2="${width-padX}" y2="${padY}"/><line class="grid" x1="${padX}" y1="${height-padY}" x2="${width-padX}" y2="${height-padY}"/>${marks.join('')}<line class="goal" x1="${padX}" y1="${y(state.weightGoal)}" x2="${width-padX}" y2="${y(state.weightGoal)}"/><polygon class="area" points="${area}"/><polyline class="line raw" points="${points}"/><polyline class="line trend" points="${trend}"/>${circles}<text x="${padX}" y="${height-5}">${formatDate(entries[0].date,{day:'2-digit',month:'short'})}</text><text x="${width-padX}" y="${height-5}" text-anchor="end">${formatDate(entries[entries.length-1].date,{day:'2-digit',month:'short'})}</text><text x="${width-padX}" y="${Math.max(12,y(state.weightGoal)-8)}" text-anchor="end">Ziel ${state.weightGoal.toFixed(1)}</text></svg>`;
       };
+      /* Jahreskalender: die eine Ansicht, die Konsistenz sofort zeigt. */
+      const renderHeatmap=()=>{
+        const weeks=26;
+        const end=addDays(startOfWeek(today),7);
+        const start=addDays(end,-weeks*7);
+        const cells=[];
+        const monthLabels=[];
+        for(let w=0;w<weeks;w++){
+          const column=[];
+          for(let d=0;d<7;d++){
+            const date=addDays(start,w*7+d);
+            if(date>=end){column.push('<i class="void"></i>');continue}
+            const breath=breathOn(date).length>0;
+            const strength=strengthOn(date).length>0;
+            const level=breath&&strength?3:strength?2:breath?1:0;
+            const future=date>today;
+            column.push(`<i class="lvl${level}${date===today?' today':''}${future?' void':''}" title="${formatDate(date)}${level?' · '+[strength?'Kraft':null,breath?'Atem':null].filter(Boolean).join(' + '):' · keine Einheit'}"></i>`);
+          }
+          const monthStart=addDays(start,w*7);
+          monthLabels.push(dateFromIso(monthStart).getDate()<=7?`<span>${formatDate(monthStart,{month:'short'})}</span>`:'<span></span>');
+          cells.push(`<div class="hm-col">${column.join('')}</div>`);
+        }
+        // Die Stufen sind Kategorien, keine Intensität – deshalb benannt statt „weniger/mehr"
+        return `<div class="heatmap"><div class="hm-months">${monthLabels.join('')}</div><div class="hm-grid">${cells.join('')}</div><div class="hm-legend"><i class="lvl0"></i><span>nichts</span><i class="lvl1"></i><span>Atem</span><i class="lvl2"></i><span>Kraft</span><i class="lvl3"></i><span>beides</span></div></div>`;
+      };
+      const personalBests=()=>{
+        const best={};
+        EXERCISE_ORDER.forEach(kind=>{
+          let top=0,date=null;
+          state.strength.sessions.forEach(session=>{
+            const entry=session.exercises[kind];
+            if(!entry||!entry.sets.length) return;
+            const value=Math.max(...entry.sets);
+            if(value>top){top=value;date=session.date}
+          });
+          if(top) best[kind]={value:top,date};
+        });
+        return best;
+      };
+      const totalVolume=()=>state.strength.sessions.reduce((sum,session)=>sum+sessionVolume(session),0);
       const renderWeekBars=()=>{
         const thisWeek=startOfWeek(today);
         return Array.from({length:8},(_,index)=>addDays(thisWeek,-7*(7-index))).map(week=>{
@@ -1056,13 +1284,26 @@
         const best=longestHold();
         const weight=lastWeight();
         const delta=weightDelta();
+        const bests=personalBests();
+        const volume=totalVolume();
         document.getElementById('progressView').innerHTML=`
-          <div class="page-intro"><div class="eyebrow">Fortschritt</div><h1>Beweise, dass du<br><em>wiederkommst.</em></h1><p>Keine künstliche Perfektion. Die wichtigsten Signale sind Wiederholung, ein ruhiger Aufbau und ein Verlauf, den du über Monate erkennen kannst.</p></div>
+          <div class="page-head"><div class="eyebrow">Fortschritt</div><h1>Beweise, dass du <em>wiederkommst.</em></h1></div>
           <div class="progress-grid">
-            <article class="progress-stat"><span>Kraftserie</span><strong>${strengthWeekStreak()}</strong><small>vollständige Wochen in Folge</small></article>
-            <article class="progress-stat"><span>Atemserie</span><strong>${breathStreak()}</strong><small>aufeinanderfolgende Praxistage</small></article>
-            <article class="progress-stat"><span>Retention Best</span><strong>${best.seconds?formatDuration(best.seconds):'–'}</strong><small>${best.date?formatDate(best.date):'noch ohne Session'}</small></article>
+            <article class="progress-stat"><span>Kraftserie</span><strong>${strengthWeekStreak()}</strong><small>Wochen in Folge</small></article>
+            <article class="progress-stat"><span>Atemserie</span><strong>${breathStreak()}</strong><small>Tage in Folge</small></article>
+            <article class="progress-stat"><span>Retention Best</span><strong>${best.seconds?formatDuration(best.seconds):'–'}</strong><small>${best.date?formatDate(best.date,{day:'2-digit',month:'short'}):'noch ohne Session'}</small></article>
+            <article class="progress-stat"><span>Einheiten</span><strong>${state.strength.sessions.length}</strong><small>Krafttrainings gesamt</small></article>
+            <article class="progress-stat"><span>Volumen</span><strong>${volume>=1000?(volume/1000).toFixed(1)+'k':volume}</strong><small>Wiederholungen gesamt</small></article>
+            <article class="progress-stat"><span>Atemsessions</span><strong>${state.breath.sessions.length}</strong><small>abgeschlossen</small></article>
           </div>
+          <section class="panel wide" style="margin-top:14px">
+            <div class="panel-head"><div><div class="kicker">Konsistenz</div><h2>Letzte 26 Wochen</h2><p>Jede Spalte ist eine Woche. Hell bedeutet Kraft und Atem am selben Tag.</p></div></div>
+            ${renderHeatmap()}
+          </section>
+          ${Object.keys(bests).length?`<section class="panel wide" style="margin-top:14px">
+            <div class="panel-head"><div><div class="kicker">Rekorde</div><h2>Beste Sätze</h2><p>Der stärkste einzelne Satz je Übung.</p></div></div>
+            <div class="record-grid">${Object.entries(bests).map(([kind,record])=>`<div class="record"><span>${EXERCISES[kind].label}</span><strong>${formatAmount(kind,record.value)}</strong><small>${formatDate(record.date,{day:'2-digit',month:'short',year:'2-digit'})}</small></div>`).join('')}</div>
+          </section>`:''}
           <div class="panel-grid" style="margin-top:14px">
             <section class="panel wide">
               <div class="panel-head"><div><div class="kicker">Gewicht</div><h2>${weight?weight.value.toFixed(1)+' kg':'Noch kein Wert'}</h2><p>${delta===null?'Noch kein belastbarer 7-Tage-Vergleich.':`${delta>0?'+':''}${delta.toFixed(1)} kg gegenüber mindestens sieben Tagen zuvor.`}</p></div><button class="button ghost small" type="button" data-nav="log">Eintragen</button></div>
@@ -1151,17 +1392,28 @@
       };
 
       const setupStrength=form=>{
-        const pushVariant=document.getElementById('setupPushVariant').value;
-        const sitVariant=document.getElementById('setupSitVariant').value;
-        const pushComfort=clamp(Math.round(Number(document.getElementById('setupPushReps').value)||6),1,80);
-        const sitComfort=clamp(Math.round(Number(document.getElementById('setupSitReps').value)||8),1,100);
+        const chosen=EXERCISE_ORDER.filter(kind=>document.querySelector(`[data-setup-on="${kind}"]`)?.checked);
+        if(!chosen.length){showToast('Wähle mindestens eine Übung aus.');return}
         const frequency=Number(document.getElementById('setupFrequency').value)===3?3:2;
         state.strength.setup=true;
         state.strength.startDate=today;
         state.strength.frequency=frequency;
         state.strength.schedule=makeSchedule(frequency,today);
-        state.strength.exercises.pushups={...exerciseDefaults('pushups'),variant:pushVariant,comfortable:pushComfort,target:clamp(Math.floor(pushComfort*.55),2,12)};
-        state.strength.exercises.situps={...exerciseDefaults('situps'),variant:sitVariant,comfortable:sitComfort,target:clamp(Math.floor(sitComfort*.55),3,15)};
+        state.strength.restSeconds=clamp(Math.round(Number(document.getElementById('setupRest').value)||45),0,180);
+        EXERCISE_ORDER.forEach(kind=>{
+          const spec=EXERCISES[kind];
+          const ceiling=spec.unit==='seconds'?300:100;
+          const comfort=clamp(Math.round(Number(document.getElementById(`setupReps-${kind}`).value)||spec.defaultComfort),1,ceiling);
+          // Der Start liegt bewusst bei gut der Hälfte des locker Machbaren
+          const target=clamp(Math.round(comfort*.55/spec.step)*spec.step,spec.minStart,spec.maxStart);
+          state.strength.exercises[kind]={
+            ...exerciseDefaults(kind),
+            variant:document.getElementById(`setupVariant-${kind}`).value,
+            comfortable:comfort,
+            target,
+            enabled:chosen.includes(kind)
+          };
+        });
         saveState();
         renderAll();
         showToast('Dein Plan startet bewusst leicht. Heute ist Tag eins.');
@@ -1170,53 +1422,90 @@
         if(!state.strength.setup){navigate('routine');showToast('Lege zuerst deinen persönlichen Startpunkt fest.');return}
         const createExercise=(kind,exercise)=>({
           kind,
-          label:kind==='pushups'?'Liegestütze':'Sit-ups',
+          label:EXERCISES[kind].label,
+          unit:EXERCISES[kind].unit,
           variant:exercise.variant,
           target:exercise.target,
           sets:Array.from({length:mode==='minimum'?1:exercise.sets},()=>({reps:exercise.target,done:false}))
         });
-        workoutRun={mode,effort:'good',exercises:{pushups:createExercise('pushups',state.strength.exercises.pushups),situps:createExercise('situps',state.strength.exercises.situps)}};
+        const kinds=activeKinds();
+        workoutRun={mode,effort:'good',rest:null,exercises:Object.fromEntries(kinds.map(kind=>[kind,createExercise(kind,state.strength.exercises[kind])]))};
         document.getElementById('workoutModal').hidden=false;
         document.body.style.overflow='hidden';
         renderWorkout();
       };
+      const startRest=()=>{
+        if(!workoutRun||!state.strength.restSeconds) return;
+        workoutRun.rest={endsAt:Date.now()+state.strength.restSeconds*1000};
+        tickRest();
+      };
+      const stopRest=()=>{
+        clearTimeout(restTimer);
+        restTimer=null;
+        if(workoutRun) workoutRun.rest=null;
+      };
+      const tickRest=()=>{
+        clearTimeout(restTimer);
+        if(!workoutRun||!workoutRun.rest) return;
+        const left=Math.ceil((workoutRun.rest.endsAt-Date.now())/1000);
+        if(left<=0){
+          workoutRun.rest=null;
+          bell(ROOT*4,.06);
+          renderWorkout();
+          return;
+        }
+        const counter=document.getElementById('restCounter');
+        if(counter) counter.textContent=`${left}s`;
+        else renderWorkout();
+        restTimer=setTimeout(tickRest,250);
+      };
       const renderWorkout=()=>{
         if(!workoutRun) return;
-        const renderSets=exercise=>exercise.sets.map((set,index)=>`<div class="set-row"><span>Satz ${index+1}</span><button class="step-button" type="button" data-action="workout-step" data-kind="${exercise.kind}" data-index="${index}" data-step="-1" aria-label="Eine Wiederholung abziehen">−</button><input type="number" min="0" max="1000" value="${set.reps}" data-workout-reps data-kind="${exercise.kind}" data-index="${index}" aria-label="Wiederholungen Satz ${index+1}"><button class="step-button" type="button" data-action="workout-step" data-kind="${exercise.kind}" data-index="${index}" data-step="1" aria-label="Eine Wiederholung hinzufügen">+</button><button class="set-toggle ${set.done?'done':''}" type="button" data-action="toggle-set" data-kind="${exercise.kind}" data-index="${index}">${set.done?'Erledigt':'Abhaken'}</button></div>`).join('');
+        const renderSets=exercise=>{
+          const spec=EXERCISES[exercise.kind];
+          const unitWord=spec.unit==='seconds'?'Sekunden':'Wiederholungen';
+          return exercise.sets.map((set,index)=>`<div class="set-row"><span>Satz ${index+1}</span><button class="step-button" type="button" data-action="workout-step" data-kind="${exercise.kind}" data-index="${index}" data-step="-${spec.step}" aria-label="${spec.step} ${unitWord} abziehen">−</button><input type="number" min="0" max="1000" step="${spec.step}" value="${set.reps}" data-workout-reps data-kind="${exercise.kind}" data-index="${index}" inputmode="numeric" aria-label="${unitWord} Satz ${index+1}"><button class="step-button" type="button" data-action="workout-step" data-kind="${exercise.kind}" data-index="${index}" data-step="${spec.step}" aria-label="${spec.step} ${unitWord} hinzufügen">+</button><button class="set-toggle ${set.done?'done':''}" type="button" data-action="toggle-set" data-kind="${exercise.kind}" data-index="${index}">${set.done?'Erledigt':'Abhaken'}</button></div>`).join('');
+        };
+        const rest=workoutRun.rest?`<div class="rest-bar"><div><span class="kicker">Satzpause</span><strong id="restCounter">${Math.max(0,Math.ceil((workoutRun.rest.endsAt-Date.now())/1000))}s</strong></div><button class="button small ghost" type="button" data-action="skip-rest">Überspringen</button></div>`:'';
+        const total=Object.values(workoutRun.exercises).reduce((sum,exercise)=>sum+exercise.sets.length,0);
+        const done=Object.values(workoutRun.exercises).reduce((sum,exercise)=>sum+exercise.sets.filter(set=>set.done).length,0);
         document.getElementById('workoutContent').innerHTML=`
-          <div class="modal-top"><div><div class="kicker">${workoutRun.mode==='minimum'?'Minimalversion':'Volle Einheit'}</div><h2 id="workoutTitle">Heute auftauchen.</h2><p>${workoutRun.mode==='minimum'?'Ein Satz je Übung. Er hält die Handlung am Leben, erhöht aber nicht dein nächstes Ziel.':'Saubere Wiederholungen, noch etwas Kraft im Tank lassen.'}</p></div><button class="icon-button" type="button" data-action="close-workout" aria-label="Training schließen">×</button></div>
-          ${Object.values(workoutRun.exercises).map(exercise=>`<section class="set-group"><div class="set-group-head"><div><h3>${exercise.label}</h3><span>${variantLabel(exercise.kind,exercise.variant)}</span></div><span>Ziel ${exercise.target} je Satz</span></div>${renderSets(exercise)}</section>`).join('')}
+          <div class="modal-top"><div><div class="kicker">${workoutRun.mode==='minimum'?'Minimalversion':'Volle Einheit'} · ${done}/${total} Sätze</div><h2 id="workoutTitle">Heute auftauchen.</h2><p>${workoutRun.mode==='minimum'?'Ein Satz je Übung. Er hält die Handlung am Leben, erhöht aber nicht dein nächstes Ziel.':'Saubere Wiederholungen, noch etwas Kraft im Tank lassen.'}</p></div><button class="icon-button" type="button" data-action="close-workout" aria-label="Training schließen">×</button></div>
+          <div class="workout-progress"><i style="width:${total?Math.round(done/total*100):0}%"></i></div>
+          ${rest}
+          ${Object.values(workoutRun.exercises).map(exercise=>`<section class="set-group"><div class="set-group-head"><div><h3>${exercise.label}</h3><span>${variantLabel(exercise.kind,exercise.variant)} · ${EXERCISES[exercise.kind].hint}</span></div><span>Ziel ${formatAmount(exercise.kind,exercise.target)} je Satz</span></div>${renderSets(exercise)}</section>`).join('')}
           <div class="effort-label">Wie war die Belastung?</div>
           <div class="segmented"><button type="button" data-action="set-effort" data-effort="easy" class="${workoutRun.effort==='easy'?'on':''}">Leicht</button><button type="button" data-action="set-effort" data-effort="good" class="${workoutRun.effort==='good'?'on':''}">Gut dosiert</button><button type="button" data-action="set-effort" data-effort="hard" class="${workoutRun.effort==='hard'?'on':''}">Zu schwer</button></div>
           <div class="form-actions"><button class="button wide" type="button" data-action="finish-workout">Einheit speichern</button></div>`;
       };
       const closeWorkout=()=>{
+        stopRest();
         workoutRun=null;
         document.getElementById('workoutModal').hidden=true;
         document.body.style.overflow='';
       };
-      const adaptExercise=(exercise,complete,effort,mode)=>{
+      const adaptExercise=(kind,exercise,complete,effort,mode)=>{
         if(mode==='minimum') return;
+        const spec=EXERCISES[kind];
+        const step=spec.step;
         if(complete&&effort!=='hard'){
           exercise.successes++;
           exercise.hardSessions=0;
           if(exercise.successes>=2){
             exercise.successes=0;
-            const cap=exercise===state.strength.exercises.pushups?12:15;
-            if(exercise.target<cap) exercise.target++;
-            else if(exercise.sets<3){exercise.sets++;exercise.target=Math.max(4,exercise.target-3)}
+            if(exercise.target<spec.cap) exercise.target+=step;
+            else if(exercise.sets<spec.setsCap){exercise.sets++;exercise.target=Math.max(spec.minStart,exercise.target-step*3)}
             else{
-              const kind=exercise===state.strength.exercises.pushups?'pushups':'situps';
-              const variants=kind==='pushups'?PUSH_VARIANTS:SIT_VARIANTS;
+              const variants=variantsOf(kind);
               const variantIndex=variants.findIndex(item=>item.id===exercise.variant);
               if(variantIndex<variants.length-1) exercise.promotionReady=true;
-              else exercise.target++;
+              else exercise.target+=step;
             }
           }
         }else if(effort==='hard'||!complete){
           exercise.successes=0;
           exercise.hardSessions++;
-          if(exercise.hardSessions>=2){exercise.target=Math.max(2,exercise.target-1);exercise.hardSessions=0}
+          if(exercise.hardSessions>=2){exercise.target=Math.max(spec.minStart,exercise.target-step);exercise.hardSessions=0}
         }
       };
       const finishWorkout=()=>{
@@ -1232,7 +1521,7 @@
           const done=exercise.sets.filter(set=>set.done).map(set=>clamp(Math.round(Number(set.reps)||0),0,1000));
           session.exercises[exercise.kind]={variant:exercise.variant,target:exercise.target,sets:done};
           const complete=done.length===exercise.sets.length&&done.every(value=>value>=exercise.target);
-          adaptExercise(state.strength.exercises[exercise.kind],complete,workoutRun.effort,alreadyProgressedToday?'minimum':workoutRun.mode);
+          adaptExercise(exercise.kind,state.strength.exercises[exercise.kind],complete,workoutRun.effort,alreadyProgressedToday?'minimum':workoutRun.mode);
         });
         state.strength.sessions.push(session);
         saveState();
@@ -1241,6 +1530,30 @@
         showToast(completedMode==='minimum'?'Mini-Einheit gespeichert. Du bist aufgetaucht.':alreadyProgressedToday?'Zusatzsession gespeichert. Dein Ziel steigt höchstens einmal pro Tag.':'Einheit gespeichert. Der Plan passt sich ruhig an.');
       };
 
+      /* ---------------------------------------------------------------
+         Klangführung: ein durchgehender Klangkörper statt Einzeltöne.
+         Ein Drone auf dem Grundton läuft ununterbrochen; der Atem
+         moduliert Filter und Lautstärke über die volle Einatemdauer.
+         Der Führungston gleitet durch die Naturtonreihe des Grundtons
+         (2× Bauch, 3× Lunge, 4× Kopf) und bleibt dadurch immer konsonant.
+      ----------------------------------------------------------------*/
+      const ROOT=98;                       // G2 – trägt auch auf Telefonlautsprechern
+      const PARTIALS=[2,3,4];              // Bauch · Lunge · Kopf
+      const makeReverb=context=>{
+        const seconds=3.4;
+        const length=Math.floor(context.sampleRate*seconds);
+        const buffer=context.createBuffer(2,length,context.sampleRate);
+        for(let channel=0;channel<2;channel++){
+          const data=buffer.getChannelData(channel);
+          for(let i=0;i<length;i++){
+            const decay=Math.pow(1-i/length,2.6);
+            data[i]=(Math.random()*2-1)*decay*(i<context.sampleRate*.01?i/(context.sampleRate*.01):1);
+          }
+        }
+        const convolver=context.createConvolver();
+        convolver.buffer=buffer;
+        return convolver;
+      };
       const ensureAudio=()=>{
         if(audioContext) return audioContext;
         const AudioCtor=window.AudioContext||window.webkitAudioContext;
@@ -1248,54 +1561,190 @@
         audioContext=new AudioCtor();
         masterGain=audioContext.createGain();
         masterGain.gain.value=state.breath.settings.volume;
+
+        const reverb=makeReverb(audioContext);
+        const wet=audioContext.createGain();
+        wet.gain.value=.38;
+        reverb.connect(wet);
+        wet.connect(masterGain);
         masterGain.connect(audioContext.destination);
+
+        // Am iPhone stummt der Klingelton-Schalter Web Audio. Der Umweg über
+        // ein Medienelement umgeht das auf vielen iOS-Versionen.
+        try{
+          if(audioContext.createMediaStreamDestination){
+            const sink=audioContext.createMediaStreamDestination();
+            masterGain.connect(sink);
+            const element=document.createElement('audio');
+            element.srcObject=sink.stream;
+            element.setAttribute('playsinline','');
+            element.play().catch(()=>{});
+            silentSink=element;
+          }
+        }catch(error){}
+
+        audioBus={reverb,wet};
         return audioContext;
       };
-      const tone=(frequency,start,duration,volume=.08,type='sine')=>{
-        if(!state.breath.settings.sound) return;
-        const context=ensureAudio();
-        if(!context||!masterGain) return;
-        const oscillator=context.createOscillator();
-        const gain=context.createGain();
-        oscillator.type=type;
-        oscillator.frequency.setValueAtTime(frequency,start);
-        gain.gain.setValueAtTime(.0001,start);
-        gain.gain.exponentialRampToValueAtTime(Math.max(.0002,volume),start+Math.min(.16,duration*.25));
-        gain.gain.exponentialRampToValueAtTime(.0001,start+duration);
-        oscillator.connect(gain);
-        gain.connect(masterGain);
-        oscillator.start(start);
-        oscillator.stop(start+duration+.04);
+      const connectVoice=node=>{
+        node.connect(masterGain);
+        if(audioBus&&audioBus.reverb) node.connect(audioBus.reverb);
       };
-      const playBreathCues=cycle=>{
-        const settings=state.breath.settings;
-        if(settings.sound){
-          const context=ensureAudio();
-          if(context){
-            const start=context.currentTime+.025;
-            const inhale=TEMPOS[settings.tempo].inhale/1000;
-            const release=TEMPOS[settings.tempo].release/1000;
-            tone(110,start,inhale*.52,.055,'sine');
-            tone(164.81,start+inhale*.34,inhale*.48,.052,'triangle');
-            tone(246.94,start+inhale*.71,inhale*.42,.045,'sine');
-            tone(82.41,start+inhale,release*.9,.035,'sine');
-          }
-        }
-        clearVoiceTimers();
-        if(settings.voice&&'speechSynthesis' in window){
-          const inhale=TEMPOS[settings.tempo].inhale;
-          [['Bauch',0],['Lunge',inhale*.34],['Kopf',inhale*.71],['Loslassen',inhale]].forEach(([word,delay])=>{
-            breathRun.voiceTimers.push(setTimeout(()=>{
-              if(!breathRun||breathRun.phase!=='breathing') return;
-              const utterance=new SpeechSynthesisUtterance(word);
-              utterance.lang='de-DE';
-              utterance.rate=1.45;
-              utterance.pitch=word==='Kopf'?1.15:.9;
-              utterance.volume=settings.volume;
-              window.speechSynthesis.speak(utterance);
-            },delay));
-          });
-        }
+      // Dauerklang: Grundton (leicht verstimmt für Breite) + gleitender Führungston + Atemrauschen
+      const startDrone=()=>{
+        const context=ensureAudio();
+        if(!context||drone) return;
+        const filter=context.createBiquadFilter();
+        filter.type='lowpass';
+        filter.frequency.value=320;
+        filter.Q.value=.7;
+        const gain=context.createGain();
+        gain.gain.value=0;
+        filter.connect(gain);
+        connectVoice(gain);
+
+        const oscillators=[[ROOT,-6,'sine'],[ROOT,7,'sine'],[ROOT*1.5,-3,'triangle']].map(([frequency,cents,type])=>{
+          const oscillator=context.createOscillator();
+          oscillator.type=type;
+          oscillator.frequency.value=frequency;
+          oscillator.detune.value=cents;
+          const level=context.createGain();
+          level.gain.value=type==='triangle'?.16:.42;
+          oscillator.connect(level);
+          level.connect(filter);
+          oscillator.start();
+          return oscillator;
+        });
+
+        // Führungston – gleitet durch die Obertöne, nie ein harter Sprung
+        const leadFilter=context.createBiquadFilter();
+        leadFilter.type='lowpass';
+        leadFilter.frequency.value=1200;
+        const leadGain=context.createGain();
+        leadGain.gain.value=0;
+        const lead=context.createOscillator();
+        lead.type='triangle';
+        lead.frequency.value=ROOT*PARTIALS[0];
+        lead.connect(leadFilter);
+        leadFilter.connect(leadGain);
+        connectVoice(leadGain);
+        lead.start();
+
+        // Atemrauschen – gibt dem Klang Körper statt Synthesizer-Charakter
+        const noiseBuffer=context.createBuffer(1,context.sampleRate*2,context.sampleRate);
+        const noiseData=noiseBuffer.getChannelData(0);
+        for(let i=0;i<noiseData.length;i++) noiseData[i]=(Math.random()*2-1)*.5;
+        const noise=context.createBufferSource();
+        noise.buffer=noiseBuffer;
+        noise.loop=true;
+        const noiseFilter=context.createBiquadFilter();
+        noiseFilter.type='bandpass';
+        noiseFilter.frequency.value=500;
+        noiseFilter.Q.value=1.1;
+        const noiseGain=context.createGain();
+        noiseGain.gain.value=0;
+        noise.connect(noiseFilter);
+        noiseFilter.connect(noiseGain);
+        connectVoice(noiseGain);
+        noise.start();
+
+        drone={oscillators,filter,gain,lead,leadGain,leadFilter,noise,noiseGain,noiseFilter};
+        gain.gain.setTargetAtTime(.22,context.currentTime,1.2);
+      };
+      const stopDrone=()=>{
+        if(!drone||!audioContext) return;
+        const now=audioContext.currentTime;
+        const fade=.6;
+        [drone.gain,drone.leadGain,drone.noiseGain].forEach(node=>{
+          node.gain.cancelScheduledValues(now);
+          node.gain.setValueAtTime(node.gain.value,now);
+          node.gain.linearRampToValueAtTime(0,now+fade);
+        });
+        const dying=drone;
+        drone=null;
+        setTimeout(()=>{
+          try{
+            dying.oscillators.forEach(oscillator=>oscillator.stop());
+            dying.lead.stop();
+            dying.noise.stop();
+          }catch(error){}
+        },(fade+.2)*1000);
+      };
+      // Wird pro Frame aufgerufen: der Klang folgt exakt der Atembewegung
+      const shapeBreath=(progress,inhaling)=>{
+        if(!drone||!audioContext) return;
+        const now=audioContext.currentTime;
+        const eased=inhaling?progress*progress*(3-2*progress):progress;
+        const smooth=.06;
+        drone.filter.frequency.setTargetAtTime(300+eased*2100,now,smooth);
+        drone.gain.gain.setTargetAtTime(.16+eased*.16,now,smooth);
+        drone.noiseFilter.frequency.setTargetAtTime(420+eased*1500,now,smooth);
+        drone.noiseGain.gain.setTargetAtTime(inhaling?.006+eased*.032:.004+eased*.014,now,smooth);
+        // Gleitender Führungston statt drei abgesetzter Signale
+        const zone=eased*(PARTIALS.length-1);
+        const index=Math.min(PARTIALS.length-2,Math.floor(zone));
+        const partial=PARTIALS[index]+(PARTIALS[index+1]-PARTIALS[index])*(zone-index);
+        drone.lead.frequency.setTargetAtTime(ROOT*partial,now,.09);
+        drone.leadFilter.frequency.setTargetAtTime(900+eased*2600,now,smooth);
+        drone.leadGain.gain.setTargetAtTime(inhaling?.012+eased*.055:eased*.03,now,smooth);
+      };
+      // Glocke mit Frequenzmodulation – metallisch und lang ausklingend
+      const bell=(frequency=ROOT*4,volume=.09)=>{
+        const context=ensureAudio();
+        if(!context||!state.breath.settings.sound) return;
+        const now=context.currentTime+.02;
+        const carrier=context.createOscillator();
+        const modulator=context.createOscillator();
+        const modDepth=context.createGain();
+        const gain=context.createGain();
+        carrier.frequency.value=frequency;
+        modulator.frequency.value=frequency*1.41;   // inharmonisch = Glockencharakter
+        modDepth.gain.setValueAtTime(frequency*1.6,now);
+        modDepth.gain.exponentialRampToValueAtTime(1,now+1.6);
+        modulator.connect(modDepth);
+        modDepth.connect(carrier.frequency);
+        gain.gain.setValueAtTime(.0001,now);
+        gain.gain.exponentialRampToValueAtTime(volume,now+.02);
+        gain.gain.exponentialRampToValueAtTime(.0001,now+4.2);
+        carrier.connect(gain);
+        connectVoice(gain);
+        carrier.start(now);
+        modulator.start(now);
+        carrier.stop(now+4.4);
+        modulator.stop(now+4.4);
+      };
+      // Warmer Dur-Klang für den Recovery-Atemzug
+      const chord=()=>{
+        const context=ensureAudio();
+        if(!context||!state.breath.settings.sound) return;
+        const now=context.currentTime+.02;
+        [1,1.5,2,2.5].forEach((ratio,index)=>{
+          const oscillator=context.createOscillator();
+          const gain=context.createGain();
+          oscillator.type=index>1?'triangle':'sine';
+          oscillator.frequency.value=ROOT*ratio;
+          gain.gain.setValueAtTime(.0001,now);
+          gain.gain.linearRampToValueAtTime(.05/(index+1),now+1.4);
+          gain.gain.setValueAtTime(.05/(index+1),now+2.6);
+          gain.gain.exponentialRampToValueAtTime(.0001,now+4.4);
+          oscillator.connect(gain);
+          connectVoice(gain);
+          oscillator.start(now);
+          oscillator.stop(now+4.6);
+        });
+      };
+      const setVolume=value=>{
+        state.breath.settings.volume=clamp(Number(value)||.55,.05,1);
+        if(masterGain&&audioContext) masterGain.gain.setTargetAtTime(state.breath.settings.volume,audioContext.currentTime,.05);
+      };
+      const speakCue=word=>{
+        if(!state.breath.settings.voice||!('speechSynthesis' in window)) return;
+        const utterance=new SpeechSynthesisUtterance(word);
+        utterance.lang='de-DE';
+        utterance.rate=.95;
+        utterance.pitch=1;
+        utterance.volume=state.breath.settings.volume;
+        window.speechSynthesis.speak(utterance);
       };
       const clearVoiceTimers=()=>{
         if(!breathRun) return;
@@ -1339,11 +1788,14 @@
                 <div class="kicker">Session konfigurieren</div><h2>Dein Rhythmus</h2><p>Das sanfte Tempo gibt dir 3,2 Sekunden zum vollständigen Einatmen.</p>
                 <form id="breathSetupForm">
                   <div class="form-grid">
-                    <div class="field"><label for="breathCount">Atemzüge</label><input id="breathCount" type="number" min="10" max="60" value="${settings.breaths}" required></div>
-                    <div class="field"><label for="breathRounds">Runden</label><input id="breathRounds" type="number" min="1" max="5" value="${settings.rounds}" required></div>
-                    <div class="field full"><label for="breathTempo">Tempo</label><select id="breathTempo">${Object.entries(TEMPOS).map(([id,tempo])=>`<option value="${id}" ${settings.tempo===id?'selected':''}>${tempo.label} · ${(tempo.inhale/1000).toFixed(1)} s ein / ${(tempo.release/1000).toFixed(1)} s los</option>`).join('')}</select></div>
-                    <label class="check-field"><input id="breathSound" type="checkbox" ${settings.sound?'checked':''}><span>Musikalische Führung mit tiefem Bauchton, Lungenakkord und hellem Kopfsignal.</span></label>
-                    <label class="check-field"><input id="breathVoice" type="checkbox" ${settings.voice?'checked':''}><span>Zusätzliche Systemstimme: Bauch, Lunge, Kopf, loslassen.</span></label>
+                    <div class="field"><label for="breathCount">Atemzüge</label><input id="breathCount" type="number" min="10" max="60" value="${settings.breaths}" inputmode="numeric" required></div>
+                    <div class="field"><label for="breathRounds">Runden</label><input id="breathRounds" type="number" min="1" max="5" value="${settings.rounds}" inputmode="numeric" required></div>
+                    <div class="field"><label for="breathTempo">Tempo</label><select id="breathTempo">${Object.entries(TEMPOS).map(([id,tempo])=>`<option value="${id}" ${settings.tempo===id?'selected':''}>${tempo.label} · ${(tempo.inhale/1000).toFixed(1)} s ein / ${(tempo.release/1000).toFixed(1)} s los</option>`).join('')}</select></div>
+                    <div class="field"><label for="breathRecovery">Recovery-Halt</label><input id="breathRecovery" type="number" min="10" max="30" value="${settings.recovery}" inputmode="numeric" required></div>
+                    <div class="field full"><label for="breathVolume">Lautstärke</label><input id="breathVolume" type="range" min="5" max="100" value="${Math.round(settings.volume*100)}"></div>
+                    <label class="check-field"><input id="breathSound" type="checkbox" ${settings.sound?'checked':''}><span>Klangführung: ein durchgehender Grundton, der mit dem Einatmen anschwillt und beim Loslassen zurückfällt.</span></label>
+                    <label class="check-field"><input id="breathVoice" type="checkbox" ${settings.voice?'checked':''}><span>Ansagen an den Wendepunkten: Rundenstart, letzte fünf Atemzüge, Halten, Recovery.</span></label>
+                    ${IS_IOS?'<div class="ios-hint">Am iPhone: Klingelton-Schalter an der Seite ausschalten, sonst bleibt der Ton stumm.</div>':''}
                   </div>
                   <div class="safety-note">Diese intensive Atemtechnik kann Benommenheit oder selten Bewusstlosigkeit auslösen. Nur sitzend oder liegend üben; niemals im Wasser, in der Dusche, beim Fahren oder an Orten mit Sturzgefahr.</div>
                   <label class="check-field" style="margin-top:14px"><input id="breathSafe" type="checkbox" required><span>Ich sitze oder liege an einem sicheren Ort.</span></label>
@@ -1362,6 +1814,20 @@
           return;
         }
         const dots=Array.from({length:settings.rounds},(_,index)=>`<i class="${index+1<breathRun.round?'done':index+1===breathRun.round?'active':''}"></i>`).join('');
+        if(breathRun.paused){
+          const doneCycles=Math.floor((breathRun.pausedAt-breathRun.phaseStarted)/(TEMPOS[settings.tempo].inhale+TEMPOS[settings.tempo].release));
+          document.getElementById('breathContent').innerHTML=`
+            <div class="breath-live" data-phase="paused">
+              <div class="breath-live-head"><div><span class="breath-meta">Runde ${breathRun.round} / ${settings.rounds}</span><div class="round-track" style="margin-top:10px">${dots}</div></div><button class="icon-button" type="button" data-action="stop-breath" aria-label="Atemsession abbrechen">×</button></div>
+              <section class="breath-paused">
+                <div class="eyebrow">Pausiert</div>
+                <h1>Kurz<br><em>unterbrochen.</em></h1>
+                <p class="muted">Du warst bei Atemzug ${clamp(doneCycles+1,1,settings.breaths)} von ${settings.breaths}. Es wird nichts übersprungen — die Runde läuft genau dort weiter.</p>
+                <div class="form-actions" style="margin-top:26px"><button class="button" type="button" data-action="resume-breath">Weiteratmen</button><button class="button ghost" type="button" data-action="stop-breath">Session beenden</button></div>
+              </section>
+            </div>`;
+          return;
+        }
         const phase=breathRun.phase;
         const stage=phase==='retention'?'HALTEN':phase==='recovery'?'RECOVERY':'BAUCH';
         const secondary=phase==='retention'?'Still werden':phase==='recovery'?'Tief gefüllt':'Tief ein';
@@ -1378,89 +1844,150 @@
         const rise=document.getElementById('breathRise');
         if(rise) rise.style.setProperty('--breath-level',phase==='recovery'?'1':phase==='retention'?'.08':'.12');
       };
+      /* Genau ein Animationsloop. startLoop ist absichtlich idempotent:
+         früher legte jedes „Recovery" eine weitere Schleife obendrauf. */
+      const LIVE_PHASES=['breathing','retention','recovery'];
+      const startLoop=()=>{
+        if(breathRun&&breathRun.raf===null&&!breathRun.paused&&LIVE_PHASES.includes(breathRun.phase)){
+          breathRun.raf=requestAnimationFrame(breathTick);
+        }
+      };
+      const stopLoop=()=>{
+        if(breathRun&&breathRun.raf!==null){cancelAnimationFrame(breathRun.raf);breathRun.raf=null}
+      };
       const startBreathSession=()=>{
         const settings=state.breath.settings;
         settings.breaths=clamp(Math.round(Number(document.getElementById('breathCount').value)||30),10,60);
         settings.rounds=clamp(Math.round(Number(document.getElementById('breathRounds').value)||3),1,5);
+        settings.recovery=clamp(Math.round(Number(document.getElementById('breathRecovery').value)||15),10,30);
         settings.tempo=has(TEMPOS,document.getElementById('breathTempo').value)?document.getElementById('breathTempo').value:'gentle';
         settings.sound=document.getElementById('breathSound').checked;
         settings.voice=document.getElementById('breathVoice').checked;
+        setVolume(document.getElementById('breathVolume').value/100);
         saveState();
         if(settings.sound){
           const context=ensureAudio();
           if(context&&context.state==='suspended') context.resume();
+          startDrone();
         }
-        breathRun={phase:'breathing',round:1,holds:[],voiceTimers:[],raf:null,phaseStarted:performance.now(),lastCycle:-1,lastRetentionBell:0};
+        breathRun={phase:'breathing',round:1,holds:[],voiceTimers:[],raf:null,phaseStarted:Date.now(),lastCycle:-1,lastRetentionBell:0,paused:false,pausedAt:0};
         requestWakeLock();
         renderBreath();
-        breathRun.raf=requestAnimationFrame(breathTick);
+        startLoop();
       };
       const beginBreathingRound=()=>{
         clearVoiceTimers();
         breathRun.phase='breathing';
-        breathRun.phaseStarted=performance.now();
+        breathRun.phaseStarted=Date.now();
         breathRun.lastCycle=-1;
+        speakCue(`Runde ${breathRun.round}`);
         renderBreath();
-        breathRun.raf=requestAnimationFrame(breathTick);
+        startLoop();
       };
       const startRetention=now=>{
         clearVoiceTimers();
         breathRun.phase='retention';
         breathRun.phaseStarted=now;
         breathRun.lastRetentionBell=0;
-        if(state.breath.settings.sound&&audioContext){tone(73.42,audioContext.currentTime+.02,2.8,.035,'sine')}
+        if(drone&&audioContext){
+          const at=audioContext.currentTime;
+          drone.filter.frequency.setTargetAtTime(185,at,1.4);
+          drone.gain.gain.setTargetAtTime(.13,at,1.4);
+          drone.leadGain.gain.setTargetAtTime(0,at,.7);
+          drone.noiseGain.gain.setTargetAtTime(0,at,1.1);
+        }
+        bell(ROOT*3,.055);
+        speakCue('Ausatmen und halten');
         renderBreath();
-        breathRun.raf=requestAnimationFrame(breathTick);
+        startLoop();
       };
       const endRetention=()=>{
         if(!breathRun||breathRun.phase!=='retention') return;
-        const seconds=Math.max(0,Math.round((performance.now()-breathRun.phaseStarted)/1000));
+        const seconds=Math.max(0,Math.round((Date.now()-breathRun.phaseStarted)/1000));
         breathRun.holds.push(seconds);
         breathRun.phase='recovery';
-        breathRun.phaseStarted=performance.now();
-        if(state.breath.settings.sound){
-          const context=ensureAudio();
-          if(context){
-            const start=context.currentTime+.02;
-            tone(130.81,start,2.7,.05,'sine');tone(196,start+.08,2.7,.04,'triangle');tone(261.63,start+.15,2.5,.035,'sine');
-          }
+        breathRun.phaseStarted=Date.now();
+        if(drone&&audioContext){
+          const at=audioContext.currentTime;
+          drone.filter.frequency.setTargetAtTime(1400,at,.6);
+          drone.gain.gain.setTargetAtTime(.2,at,.6);
         }
+        chord();
+        speakCue('Tief einatmen und halten');
         renderBreath();
-        breathRun.raf=requestAnimationFrame(breathTick);
+        startLoop();
       };
       const finishBreathSession=()=>{
-        cancelAnimationFrame(breathRun.raf);
+        stopLoop();
         clearVoiceTimers();
         const settings=state.breath.settings;
         state.breath.sessions.push({id:uid(),date:today,timestamp:new Date().toISOString(),holds:[...breathRun.holds],breaths:settings.breaths,rounds:settings.rounds,tempo:settings.tempo});
         breathRun.phase='done';
+        stopDrone();
+        bell(ROOT*4,.07);
         saveState();
         releaseWakeLock();
         renderAll();
         renderBreath();
       };
-      const breathTick=now=>{
+      /* Die Atemphase braucht Aufmerksamkeit – im Hintergrund steht der
+         Browser sowieso still. Also sauber anhalten statt Atemzüge zu
+         überspringen. Retention und Recovery laufen über die Wanduhr weiter. */
+      const pauseBreath=()=>{
+        if(!breathRun||breathRun.phase!=='breathing'||breathRun.paused) return;
+        breathRun.paused=true;
+        breathRun.pausedAt=Date.now();
+        stopLoop();
+        clearVoiceTimers();
+        stopDrone();
+        renderBreath();
+      };
+      const resumeBreath=()=>{
+        if(!breathRun||!breathRun.paused) return;
+        breathRun.phaseStarted+=Date.now()-breathRun.pausedAt;
+        breathRun.paused=false;
+        if(state.breath.settings.sound){
+          const context=ensureAudio();
+          if(context&&context.state==='suspended') context.resume();
+          startDrone();
+        }
+        requestWakeLock();
+        renderBreath();
+        startLoop();
+      };
+      const breathTick=()=>{
         if(!breathRun) return;
+        breathRun.raf=null;               // erst freigeben, dann arbeiten
+        if(breathRun.paused) return;
         const settings=state.breath.settings;
+        const now=Date.now();
         if(breathRun.phase==='breathing'){
           const tempo=TEMPOS[settings.tempo];
           const cycleLength=tempo.inhale+tempo.release;
           const elapsed=now-breathRun.phaseStarted;
           const cycle=Math.floor(elapsed/cycleLength);
           if(cycle>=settings.breaths){startRetention(now);return}
-          if(cycle!==breathRun.lastCycle){breathRun.lastCycle=cycle;playBreathCues(cycle)}
+          if(cycle!==breathRun.lastCycle){
+            breathRun.lastCycle=cycle;
+            const left=settings.breaths-cycle;
+            if(left===5&&settings.breaths>10) speakCue('Noch fünf');
+          }
           const local=elapsed%cycleLength;
           let stage='LOSLASSEN',secondary='Weich zurück',level=1;
-          if(local<tempo.inhale){
-            const progress=local/tempo.inhale;
+          const inhaling=local<tempo.inhale;
+          let progress;
+          if(inhaling){
+            progress=local/tempo.inhale;
             level=.08+progress*.92;
             if(progress<.34){stage='BAUCH';secondary='Unten beginnen'}
             else if(progress<.71){stage='LUNGE';secondary='Raum öffnen'}
             else{stage='KOPF';secondary='Ganz füllen'}
           }else{
             const releaseProgress=(local-tempo.inhale)/tempo.release;
+            progress=1-releaseProgress;
             level=1-releaseProgress*.92;
           }
+          shapeBreath(clamp(progress,0,1),inhaling);
           const stageElement=document.getElementById('breathStage');
           const secondaryElement=document.getElementById('breathSecondary');
           const counter=document.getElementById('breathCounter');
@@ -1473,10 +2000,10 @@
           const seconds=Math.floor((now-breathRun.phaseStarted)/1000);
           const counter=document.getElementById('breathCounter');
           if(counter) counter.textContent=formatDuration(seconds);
-          const bell=Math.floor(seconds/30);
-          if(bell>breathRun.lastRetentionBell&&seconds>0){
-            breathRun.lastRetentionBell=bell;
-            if(state.breath.settings.sound&&audioContext) tone(220,audioContext.currentTime+.02,1.4,.025,'sine');
+          const mark=Math.floor(seconds/30);
+          if(mark>breathRun.lastRetentionBell&&seconds>0){
+            breathRun.lastRetentionBell=mark;
+            bell(ROOT*3,.035);
           }
         }else if(breathRun.phase==='recovery'){
           const elapsed=(now-breathRun.phaseStarted)/1000;
@@ -1490,14 +2017,17 @@
             return;
           }
         }
-        breathRun.raf=requestAnimationFrame(breathTick);
+        startLoop();                      // läuft nur in aktiven Phasen weiter
       };
       const stopBreathRun=()=>{
         if(!breathRun) return;
-        cancelAnimationFrame(breathRun.raf);
+        stopLoop();
         clearVoiceTimers();
+        stopDrone();
         releaseWakeLock();
-        if(audioContext&&audioContext.state==='running') audioContext.suspend();
+        setTimeout(()=>{
+          if(!drone&&audioContext&&audioContext.state==='running') audioContext.suspend();
+        },1000);
       };
 
       const exportData=()=>{
@@ -1559,6 +2089,11 @@
         }
       });
       document.addEventListener('input',event=>{
+        if(event.target.id==='breathVolume'){
+          setVolume(event.target.value/100);
+          if(!drone&&document.getElementById('breathSound')?.checked){startDrone();clearTimeout(previewTimer);previewTimer=setTimeout(stopDrone,1600)}
+          return;
+        }
         if(!event.target.matches('[data-workout-reps]')||!workoutRun) return;
         const kind=event.target.dataset.kind;
         const index=Number(event.target.dataset.index);
@@ -1580,6 +2115,7 @@
         if(action==='close-breath') closeBreath();
         if(action==='restart-breath'){breathRun={phase:'setup',round:1,holds:[],voiceTimers:[],raf:null};renderBreath()}
         if(action==='stop-breath') closeBreath();
+        if(action==='resume-breath') resumeBreath();
         if(action==='end-retention') endRetention();
         if(action==='start-workout') openWorkout('full');
         if(action==='start-minimum') openWorkout('minimum');
@@ -1591,8 +2127,13 @@
         }
         if(action==='toggle-set'&&workoutRun){
           const set=workoutRun.exercises[control.dataset.kind].sets[Number(control.dataset.index)];
-          set.done=!set.done;renderWorkout();
+          set.done=!set.done;
+          // Pause nur starten, wenn noch Sätze offen sind
+          const offen=Object.values(workoutRun.exercises).some(exercise=>exercise.sets.some(item=>!item.done));
+          if(set.done&&offen) startRest(); else stopRest();
+          renderWorkout();
         }
+        if(action==='skip-rest'){stopRest();renderWorkout()}
         if(action==='set-effort'&&workoutRun){workoutRun.effort=control.dataset.effort;renderWorkout()}
         if(action==='finish-workout') finishWorkout();
         if(action==='reset-strength-setup'){
@@ -1603,17 +2144,25 @@
         if(action==='promote-exercise'){
           const kind=control.dataset.kind;
           const exercise=state.strength.exercises[kind];
-          const variants=kind==='pushups'?PUSH_VARIANTS:SIT_VARIANTS;
+          const variants=variantsOf(kind);
           const index=variants.findIndex(item=>item.id===exercise.variant);
           if(exercise.promotionReady&&index>=0&&index<variants.length-1){
             exercise.variant=variants[index+1].id;
-            exercise.target=kind==='pushups'?3:4;
+            exercise.target=EXERCISES[kind].minStart;
             exercise.sets=2;
             exercise.successes=0;
             exercise.hardSessions=0;
             exercise.promotionReady=false;
-            saveState();renderAll();showToast(`Nächste ${kind==='pushups'?'Liegestütz':'Sit-up'}-Variante aktiviert.`);
+            saveState();renderAll();showToast(`Nächste Variante: ${variantLabel(kind,exercise.variant)}.`);
           }
+        }
+        if(action==='toggle-exercise'){
+          const kind=control.dataset.kind;
+          const exercise=state.strength.exercises[kind];
+          if(exercise.enabled&&activeKinds().length<=1){showToast('Mindestens eine Übung muss im Plan bleiben.');return}
+          exercise.enabled=!exercise.enabled;
+          saveState();renderAll();
+          showToast(exercise.enabled?`${EXERCISES[kind].label} aufgenommen.`:`${EXERCISES[kind].label} pausiert.`);
         }
         if(action==='dry-today'){state.alcohol[today]=0;saveState();renderAll();showToast('Heute als trocken bestätigt.')}
         if(action==='edit-weight'){
@@ -1640,14 +2189,34 @@
       });
       document.getElementById('importInput').addEventListener('change',event=>importData(event.target.files&&event.target.files[0]));
       document.addEventListener('visibilitychange',()=>{
-        if(document.visibilityState==='visible'&&breathRun&&['breathing','retention','recovery'].includes(breathRun.phase)) requestWakeLock();
+        if(!breathRun) return;
+        if(document.visibilityState==='hidden'){
+          // Atemphase anhalten – der Browser friert sie im Hintergrund ohnehin ein.
+          // Retention und Recovery rechnen mit der Wanduhr und laufen korrekt weiter.
+          pauseBreath();
+          return;
+        }
+        if(LIVE_PHASES.includes(breathRun.phase)){
+          requestWakeLock();
+          if(!breathRun.paused){
+            if(state.breath.settings.sound&&audioContext&&audioContext.state==='suspended') audioContext.resume();
+            startLoop();
+          }
+        }
       });
       setInterval(()=>{
         const current=iso();
         if(current!==today){today=current;renderAll()}
       },60000);
       if('serviceWorker' in navigator&&location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+      // Ohne diese Bitte darf iOS den lokalen Speicher nach längerer Nichtnutzung räumen.
+      if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{});
       renderAll();
+      // Schnellaktionen vom Home-Bildschirm (langes Drücken auf das App-Symbol)
+      const launch=new URLSearchParams(location.search).get('start');
+      if(launch==='breath') openBreath();
+      else if(launch==='workout'&&state.strength.setup) openWorkout('full');
+      if(launch) history.replaceState(null,'',location.pathname);
       if(migrated){saveState();setTimeout(()=>showToast('Vorhandene Tracker-Daten wurden in Forge übernommen.'),500)}
     })();
   </script>
