@@ -496,6 +496,29 @@
     .milestone h3{font-size:15px;letter-spacing:-.02em}
     .milestone p{color:var(--muted);font-size:12px;line-height:1.55;margin-top:5px}
     .milestone-eta{display:inline-block;margin-top:9px;font-size:11px;font-weight:750;color:var(--cyan)}
+    .impact-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:16px}
+    .impact{padding:18px;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--canvas-soft)}
+    .impact span{font-size:10px;color:var(--quiet);letter-spacing:.11em;text-transform:uppercase;font-weight:750;line-height:1.35;display:block}
+    .impact strong{display:block;font-size:32px;letter-spacing:-.045em;margin-top:12px;font-variant-numeric:tabular-nums}
+    .impact small{display:block;color:var(--muted);font-size:11px;margin-top:6px;font-variant-numeric:tabular-nums}
+    .impact.good{border-color:rgba(200,255,69,.3);background:rgba(200,255,69,.06)}
+    .impact.good strong{color:var(--signal)}
+    .impact.bad{border-color:rgba(255,112,107,.26);background:rgba(255,112,107,.05)}
+    .impact.bad strong{color:var(--danger)}
+    .impact.flat strong{color:var(--muted)}
+    .quick-week{margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
+    .quick-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+    .quick-day{display:flex;flex-direction:column;align-items:center;gap:6px;padding:9px 0;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);cursor:pointer;transition:transform .14s ease,background .14s ease}
+    .quick-day:active{transform:scale(.94)}
+    .quick-day span{font-size:9px;font-weight:750;color:var(--quiet);text-transform:uppercase;letter-spacing:.06em}
+    .quick-day strong{font-size:17px;line-height:1;font-variant-numeric:tabular-nums}
+    .quick-day.open strong{color:var(--quiet)}
+    .quick-day.dry{background:rgba(124,230,165,.13);border-color:rgba(124,230,165,.36)}
+    .quick-day.dry strong{color:var(--success)}
+    .quick-day.wet{background:rgba(255,112,107,.11);border-color:rgba(255,112,107,.3)}
+    .quick-day.wet strong{color:var(--danger)}
+    .quick-day.future{opacity:.3;cursor:default}
+    .quick-day.is-today{box-shadow:inset 0 0 0 1.5px var(--text)}
     .drink-settings{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
     .drink-settings summary{cursor:pointer;font-size:12px;font-weight:750;color:var(--muted);letter-spacing:.02em}
     .drink-settings summary:hover{color:var(--text)}
@@ -1159,6 +1182,46 @@
         const last=lastDrinkDate();
         return alcoholSavings(last?addDays(last,1):null);
       };
+      /* Vorher/Nachher: die trockene Phase gegen einen gleich langen
+         Zeitraum davor. Das ist eine Beobachtung, kein Kausalitätsbeweis –
+         entsprechend ist auch der Text formuliert. */
+      const impactReport=()=>{
+        const last=lastDrinkDate();
+        if(!last) return null;
+        const from=addDays(last,1);
+        const days=daysBetween(from,today)+1;
+        if(days<4) return null;                       // darunter ist alles Rauschen
+        const before=addDays(from,-days);
+        const mean=(list,pick)=>list.reduce((sum,item)=>sum+pick(item),0)/list.length;
+        const metrics=[];
+
+        const weightBefore=state.weights.filter(entry=>entry.date>=before&&entry.date<from);
+        const weightAfter=state.weights.filter(entry=>entry.date>=from);
+        if(weightBefore.length&&weightAfter.length){
+          const a=mean(weightBefore,entry=>entry.value),b=mean(weightAfter,entry=>entry.value);
+          metrics.push({label:'Gewicht',before:a,after:b,delta:b-a,unit:' kg',decimals:1,betterWhen:'down'});
+        }
+        const breathBefore=state.breath.sessions.filter(session=>session.date>=before&&session.date<from);
+        const breathAfter=state.breath.sessions.filter(session=>session.date>=from);
+        if(breathBefore.length&&breathAfter.length){
+          const a=mean(breathBefore,session=>Math.max(...session.holds)),b=mean(breathAfter,session=>Math.max(...session.holds));
+          metrics.push({label:'Retention im Schnitt',before:a,after:b,delta:b-a,unit:' s',decimals:0,betterWhen:'up'});
+        }
+        const weeks=Math.max(1,days/7);
+        const strengthBefore=state.strength.sessions.filter(session=>session.date>=before&&session.date<from);
+        const strengthAfter=state.strength.sessions.filter(session=>session.date>=from);
+        if(strengthBefore.length||strengthAfter.length){
+          const a=strengthBefore.reduce((sum,session)=>sum+sessionVolume(session),0)/weeks;
+          const b=strengthAfter.reduce((sum,session)=>sum+sessionVolume(session),0)/weeks;
+          metrics.push({label:'Wiederholungen je Woche',before:a,after:b,delta:b-a,unit:'',decimals:0,betterWhen:'up'});
+        }
+        const breathDaysBefore=new Set(breathBefore.map(session=>session.date)).size;
+        const breathDaysAfter=new Set(breathAfter.map(session=>session.date)).size;
+        if(breathDaysBefore||breathDaysAfter){
+          metrics.push({label:'Atemtage je Woche',before:breathDaysBefore/weeks,after:breathDaysAfter/weeks,delta:(breathDaysAfter-breathDaysBefore)/weeks,decimals:1,unit:'',betterWhen:'up'});
+        }
+        return {from,days,before,metrics:metrics.filter(item=>Number.isFinite(item.delta))};
+      };
       const explicitDryStreak=()=>{
         let cursor=today;
         let count=0;
@@ -1498,6 +1561,7 @@
             <div class="panel-head"><div><div class="kicker">Rekorde</div><h2>Beste Sätze</h2><p>Der stärkste einzelne Satz je Übung.</p></div></div>
             <div class="record-grid">${Object.entries(bests).map(([kind,record])=>`<div class="record"><span>${EXERCISES[kind].label}</span><strong>${formatAmount(kind,record.value)}</strong><small>${formatDate(record.date,{day:'2-digit',month:'short',year:'2-digit'})}</small></div>`).join('')}</div>
           </section>`:''}
+          ${renderImpactPanel()}
           ${renderSoberPanel()}
           <div class="panel-grid" style="margin-top:14px">
             <section class="panel wide">
@@ -1519,6 +1583,27 @@
           </div>`;
       };
 
+      const renderImpactPanel=()=>{
+        const report=impactReport();
+        if(!report||!report.metrics.length) return '';
+        const num=(value,decimals)=>value.toFixed(decimals).replace('.',',');
+        return `
+          <section class="panel wide impact-panel" style="margin-top:14px">
+            <div class="panel-head"><div><div class="kicker">Wirkung</div><h2>Seit du trocken bist</h2><p>Die letzten ${report.days} Tage gegen die ${report.days} Tage davor. Eine Beobachtung — nicht jede Veränderung kommt zwingend vom Verzicht.</p></div><button class="button secondary small" type="button" data-action="share-progress">Teilen</button></div>
+            <div class="impact-grid">
+              ${report.metrics.map(item=>{
+                const better=item.betterWhen==='down'?item.delta<0:item.delta>0;
+                const flat=Math.abs(item.delta)<(item.decimals?0.05:0.5);
+                const sign=item.delta>0?'+':'';
+                return `<div class="impact ${flat?'flat':better?'good':'bad'}">
+                  <span>${item.label}</span>
+                  <strong>${flat?'±0':sign+num(item.delta,item.decimals)}${item.unit}</strong>
+                  <small>${num(item.before,item.decimals)}${item.unit} → ${num(item.after,item.decimals)}${item.unit}</small>
+                </div>`;
+              }).join('')}
+            </div>
+          </section>`;
+      };
       const renderSoberPanel=()=>{
         const progress=milestoneProgress();
         const savings=currentStreakSavings();
@@ -1581,6 +1666,21 @@
                 </div>
                 <div class="form-actions"><button class="button" type="submit">Check-in speichern</button><button class="button ghost" type="button" data-action="dry-today">Heute trocken</button></div>
               </form>
+              <div class="quick-week">
+                <div class="kicker" style="margin-bottom:12px">Diese Woche schnell nachtragen</div>
+                <div class="quick-grid">
+                  ${currentWeekDates().map(date=>{
+                    const future=date>today;
+                    const value=has(state.alcohol,date)?state.alcohol[date]:null;
+                    const label=DAY_NAMES[dateFromIso(date).getDay()];
+                    const stateClass=future?'future':value===null?'open':value===0?'dry':'wet';
+                    return `<button class="quick-day ${stateClass} ${date===today?'is-today':''}" type="button" ${future?'disabled':''} data-action="quick-alcohol" data-date="${date}" aria-label="${formatDate(date)}: ${value===null?'kein Eintrag':value===0?'trocken':value+' Drinks'}">
+                      <span>${label}</span><strong>${future?'·':value===null?'?':value===0?'✓':value}</strong>
+                    </button>`;
+                  }).join('')}
+                </div>
+                <p class="muted" style="font-size:11px;line-height:1.5;margin-top:10px">Tippen zählt hoch: kein Eintrag → trocken → 1 → 2 … Nach deiner üblichen Menge geht es zurück auf offen.</p>
+              </div>
               <details class="drink-settings">
                 <summary>Referenzwerte anpassen</summary>
                 <p class="muted" style="font-size:12px;line-height:1.55;margin:12px 0 14px">Die Ersparnis wird gegen das gerechnet, was du sonst getrunken hättest. Je ehrlicher der Ausgangswert, desto belastbarer die Zahl.</p>
@@ -2279,6 +2379,104 @@
         },1000);
       };
 
+      /* Fortschrittsbild: wird lokal auf ein Canvas gezeichnet und über das
+         System-Teilen weitergegeben. Kein Server, kein Konto – du entscheidest,
+         wer es sieht. */
+      const buildShareImage=()=>{
+        const width=1080,height=1350;
+        const canvas=document.createElement('canvas');
+        canvas.width=width;canvas.height=height;
+        const context=canvas.getContext('2d');
+        const duration=soberDuration();
+        const savings=currentStreakSavings();
+        const progress=milestoneProgress();
+
+        context.fillStyle='#090a0c';
+        context.fillRect(0,0,width,height);
+        // Feines Raster wie in der App
+        context.strokeStyle='rgba(255,255,255,.035)';
+        context.lineWidth=1;
+        for(let x=0;x<width;x+=90){context.beginPath();context.moveTo(x,0);context.lineTo(x,height);context.stroke()}
+        for(let y=0;y<height;y+=90){context.beginPath();context.moveTo(0,y);context.lineTo(width,y);context.stroke()}
+
+        const pad=96;
+        // Markenzeichen
+        context.fillStyle='#c8ff45';
+        context.fillRect(pad,pad,26,26);context.fillRect(pad+34,pad,26,26);context.fillRect(pad,pad+34,26,26);
+        context.fillStyle='#8d7cff';
+        context.fillRect(pad+34,pad+34,26,26);
+        context.fillStyle='#f5f5ef';
+        context.font='700 30px ui-sans-serif,-apple-system,sans-serif';
+        context.fillText('FORGE',pad+82,pad+44);
+
+        const headline=duration&&!duration.resetToday?`${duration.days}`:'0';
+        context.fillStyle='#9ca2aa';
+        context.font='700 30px ui-sans-serif,-apple-system,sans-serif';
+        context.fillText('TROCKEN SEIT',pad,pad+190);
+        context.fillStyle='#c8ff45';
+        context.font='800 300px ui-sans-serif,-apple-system,sans-serif';
+        context.fillText(headline,pad-14,pad+470);
+        // Breite messen statt schätzen – sonst rutscht das Wort bei
+        // dreistelligen Tageszahlen in die Ziffern hinein
+        const headlineWidth=context.measureText(headline).width;
+        context.fillStyle='#f5f5ef';
+        context.font='700 62px ui-sans-serif,-apple-system,sans-serif';
+        context.fillText(headline==='1'?'Tag':'Tage',pad-14+headlineWidth+24,pad+470);
+
+        // Kennzahlen
+        const rows=[
+          ['Kalorien nicht getrunken',Math.round(Math.max(0,savings.kcal)).toLocaleString('de-AT')],
+          ['Getränke ausgelassen',String(Math.round(Math.max(0,savings.drinksSaved)))],
+          ['Kraft-Einheiten gesamt',String(state.strength.sessions.length)],
+          ['Atemsessions gesamt',String(state.breath.sessions.length)]
+        ];
+        let y=pad+596;
+        rows.forEach(([label,value])=>{
+          context.fillStyle='#14161a';
+          context.fillRect(pad,y,width-pad*2,104);
+          context.strokeStyle='#2b3037';
+          context.strokeRect(pad+.5,y+.5,width-pad*2-1,103);
+          context.fillStyle='#9ca2aa';
+          context.font='600 28px ui-sans-serif,-apple-system,sans-serif';
+          context.fillText(label,pad+34,y+64);
+          context.fillStyle='#f5f5ef';
+          context.font='800 46px ui-sans-serif,-apple-system,sans-serif';
+          const w=context.measureText(value).width;
+          context.fillText(value,width-pad-34-w,y+68);
+          y+=118;
+        });
+
+        if(progress&&progress.last){
+          context.fillStyle='#8d7cff';
+          context.font='700 26px ui-sans-serif,-apple-system,sans-serif';
+          context.fillText('ZULETZT ERREICHT',pad,y+56);
+          context.fillStyle='#f5f5ef';
+          context.font='700 40px ui-sans-serif,-apple-system,sans-serif';
+          context.fillText(progress.last.title,pad,y+112);
+        }
+        return canvas;
+      };
+      const shareProgress=async()=>{
+        const canvas=buildShareImage();
+        const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+        if(!blob){showToast('Bild konnte nicht erzeugt werden.');return}
+        const file=new File([blob],`forge-${today}.png`,{type:'image/png'});
+        if(navigator.canShare&&navigator.canShare({files:[file]})){
+          try{
+            await navigator.share({files:[file],title:'Mein Fortschritt'});
+            return;
+          }catch(error){
+            if(error&&error.name==='AbortError') return;   // bewusst abgebrochen
+          }
+        }
+        // Kein System-Teilen verfügbar: als Datei ablegen
+        const url=URL.createObjectURL(blob);
+        const link=document.createElement('a');
+        link.href=url;link.download=file.name;
+        document.body.appendChild(link);link.click();link.remove();
+        setTimeout(()=>URL.revokeObjectURL(url),1000);
+        showToast('Bild gespeichert.');
+      };
       const exportData=()=>{
         const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
         const url=URL.createObjectURL(blob);
@@ -2431,6 +2629,16 @@
           showToast(exercise.enabled?`${EXERCISES[kind].label} aufgenommen.`:`${EXERCISES[kind].label} pausiert.`);
         }
         if(action==='dry-today'){state.alcohol[today]=0;saveState();renderAll();showToast('Heute als trocken bestätigt.')}
+        if(action==='quick-alcohol'){
+          const date=control.dataset.date;
+          if(!validDate(date)||date>today) return;
+          // Durchtippen: offen -> trocken -> 1 -> 2 -> ... -> wieder offen
+          const ceiling=Math.max(4,Math.ceil(state.alcoholSettings.baseline));
+          if(!has(state.alcohol,date)) state.alcohol[date]=0;
+          else if(state.alcohol[date]>=ceiling) delete state.alcohol[date];
+          else state.alcohol[date]=state.alcohol[date]+1;
+          saveState();renderAll();
+        }
         if(action==='edit-weight'){
           const entry=state.weights.find(item=>item.date===control.dataset.date);
           if(entry){navigate('log');requestAnimationFrame(()=>{document.getElementById('weightDate').value=entry.date;document.getElementById('weightValue').value=entry.value;document.getElementById('weightValue').focus()})}
@@ -2445,6 +2653,7 @@
             delete state.alcohol[control.dataset.date];saveState();renderAll();showToast('Check-in gelöscht.');
           }
         }
+        if(action==='share-progress') shareProgress();
         if(action==='export') exportData();
         if(action==='import') document.getElementById('importInput').click();
         if(action==='reset-all'){
