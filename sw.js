@@ -1,7 +1,7 @@
 /* Forge Service Worker
    VERSION bei jeder Änderung an index.html hochzählen – sonst bekommen
    installierte Geräte ewig die alte App aus dem Cache serviert. */
-const VERSION='2026-08-11-6';
+const VERSION='2026-08-11-7';
 const CACHE=`forge-${VERSION}`;
 const ASSETS=['./','./index.html','./manifest.json','./icon.svg','./icon-180.png','./icon-192.png','./icon-512.png','./icon-maskable-512.png'];
 

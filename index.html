@@ -458,6 +458,47 @@
     .breath-config h2{font-size:28px;letter-spacing:-.045em;margin-bottom:7px}
     .breath-config>p{font-size:12px;color:var(--muted);line-height:1.55;margin-bottom:22px}
     .safety-note{padding:14px;border:1px solid rgba(255,112,107,.26);background:rgba(255,112,107,.07);border-radius:14px;color:#efb0ae;font-size:11px;line-height:1.5;margin-top:14px}
+    /* Trocken-Zähler: die Zahl soll das Erste sein, was man sieht */
+    .sober-card{padding:28px;border:1px solid var(--line);border-radius:var(--radius-xl) 10px var(--radius-xl) var(--radius-xl);background:linear-gradient(160deg,rgba(104,231,241,.08),var(--surface) 60%)}
+    .sober-card.reset{background:linear-gradient(160deg,rgba(255,112,107,.1),var(--surface) 60%)}
+    .sober-card.empty-state{text-align:left}
+    .sober-card.empty-state h2{font-size:22px;letter-spacing:-.03em;margin:12px 0 8px}
+    .sober-card.empty-state p{color:var(--muted);font-size:13px;line-height:1.55;max-width:420px;margin-bottom:18px}
+    .sober-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .sober-clock{display:flex;align-items:baseline;flex-wrap:wrap;gap:10px;margin:20px 0 6px}
+    .sober-clock strong{font-size:clamp(66px,15vw,104px);line-height:.82;letter-spacing:-.07em;font-variant-numeric:tabular-nums}
+    .sober-clock span{font-size:15px;font-weight:750;color:var(--muted);letter-spacing:.02em}
+    .sober-clock em{display:block;width:100%;margin-top:10px;font-style:normal;font-size:14px;color:var(--cyan);font-variant-numeric:tabular-nums;letter-spacing:.06em}
+    .sober-card.reset .sober-clock em{color:var(--danger)}
+    .sober-next{margin-top:22px}
+    .sober-next p{color:var(--muted);font-size:12px;line-height:1.55;margin-top:10px}
+    .sober-next strong{color:var(--text)}
+    .sober-bar{height:6px;border-radius:999px;background:var(--surface-3);overflow:hidden}
+    .sober-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--violet),var(--cyan));transition:width .6s ease}
+    .sober-last{margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
+    .sober-last span{font-size:10px;color:var(--quiet);letter-spacing:.13em;text-transform:uppercase;font-weight:750}
+    .sober-last strong{display:block;font-size:17px;letter-spacing:-.02em;margin-top:8px}
+    .sober-last small{display:block;color:var(--muted);font-size:12px;line-height:1.55;margin-top:6px}
+    .saving-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+    .saving{padding:20px;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--canvas-soft)}
+    .saving.big{grid-column:span 1;background:rgba(200,255,69,.06);border-color:rgba(200,255,69,.24)}
+    .saving span{font-size:10px;color:var(--quiet);letter-spacing:.12em;text-transform:uppercase;font-weight:750}
+    .saving strong{display:block;font-size:30px;letter-spacing:-.045em;margin-top:14px;font-variant-numeric:tabular-nums}
+    .saving.big strong{color:var(--signal)}
+    .saving small{display:block;color:var(--muted);font-size:11px;margin-top:6px;line-height:1.45}
+    .milestones{list-style:none;margin-top:18px;display:grid;gap:2px}
+    .milestone{display:grid;grid-template-columns:62px minmax(0,1fr);gap:16px;padding:16px 0;border-bottom:1px solid var(--line-soft);opacity:.45}
+    .milestone.done{opacity:1}
+    .milestone.next{opacity:1;background:rgba(104,231,241,.05);border-radius:12px;padding:16px 14px;border-bottom-color:transparent}
+    .milestone-mark{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface-2);font-size:11px;font-weight:750;color:var(--quiet);letter-spacing:.03em}
+    .milestone.done .milestone-mark{background:var(--signal);border-color:var(--signal);color:#0a0b0d;font-size:16px}
+    .milestone.next .milestone-mark{border-color:var(--cyan);color:var(--cyan)}
+    .milestone h3{font-size:15px;letter-spacing:-.02em}
+    .milestone p{color:var(--muted);font-size:12px;line-height:1.55;margin-top:5px}
+    .milestone-eta{display:inline-block;margin-top:9px;font-size:11px;font-weight:750;color:var(--cyan)}
+    .drink-settings{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+    .drink-settings summary{cursor:pointer;font-size:12px;font-weight:750;color:var(--muted);letter-spacing:.02em}
+    .drink-settings summary:hover{color:var(--text)}
     .setup-list{display:grid;gap:14px}
     .setup-exercise{padding:16px;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--canvas-soft)}
     .exercise-toggles{margin-top:22px;padding-top:20px;border-top:1px solid var(--line)}
@@ -563,6 +604,13 @@
       .page-intro h1{font-size:clamp(34px,9vw,52px);line-height:1}
       .page-intro p{font-size:13px;margin-top:14px}
       .record strong{font-size:22px}
+      .sober-card{padding:22px;border-radius:26px 8px 26px 26px}
+      .saving-grid{grid-template-columns:1fr 1fr}
+      .saving.big{grid-column:1/-1}
+      .saving{padding:16px}
+      .saving strong{font-size:24px}
+      .milestone{grid-template-columns:52px minmax(0,1fr);gap:12px}
+      .milestone.next{padding:14px 10px}
       .panel{padding:20px}
       .promotion-note{align-items:flex-start;flex-direction:column}
       .form-grid{grid-template-columns:1fr}
@@ -725,6 +773,23 @@
         classic:{label:'Klassisch',inhale:2700,release:1300},
         intense:{label:'Intensiv',inhale:2200,release:1100}
       };
+      /* Was im Körper passiert, wenn nichts mehr dazukommt.
+         Zeitangaben sind typische Verläufe, keine Zusicherung – Menschen
+         unterscheiden sich, und die Quellenlage ist bei manchen Punkten
+         belastbarer als bei anderen. */
+      const SOBER_MILESTONES=[
+        {hours:12,title:'Blutalkohol abgebaut',body:'Die Leber ist durch. Der Blutzucker fängt an, sich einzupendeln.'},
+        {hours:24,title:'Erster klarer Morgen',body:'Kein Restalkohol mehr im Schlaf. Genau jetzt ist die Unruhe oft am stärksten — das ist der Körper beim Umstellen.'},
+        {hours:72,title:'Körperliche Umstellung überstanden',body:'Der anstrengendste Teil liegt hinter dir. Ab hier wird es spürbar leichter statt schwerer.'},
+        {days:7,title:'Der Schlaf wird tief',body:'Alkohol unterdrückt die Traumphasen. Nach etwa einer Woche kommen sie zurück — du wachst erholter auf.'},
+        {days:14,title:'Leberfett geht zurück',body:'Die Einlagerungen in der Leber bilden sich messbar zurück. Oft ist auch das Gesicht weniger aufgeschwemmt.'},
+        {days:28,title:'Blutdruck messbar niedriger',body:'Nach vier Wochen ohne zeigt sich das typischerweise am Blutdruck — und viele berichten von deutlich mehr Energie.'},
+        {days:56,title:'Leberwerte normalisieren sich',body:'Die Blutwerte der Leber bewegen sich bei den meisten wieder Richtung Normalbereich.'},
+        {days:90,title:'Kopf und Stimmung stabil',body:'Konzentration, Gedächtnis und Stimmungslage sind nach drei Monaten spürbar verlässlicher.'},
+        {days:180,title:'Ein halbes Jahr',body:'Das Herz-Kreislauf-Risiko sinkt deutlich. Die Leber hat sich weitgehend regeneriert.'},
+        {days:365,title:'Ein Jahr',body:'Aus einer Entscheidung ist eine Eigenschaft geworden. Das hier ist jetzt einfach, wie du lebst.'}
+      ];
+      const MILESTONE_HOURS=SOBER_MILESTONES.map(item=>item.hours||item.days*24);
       const clamp=(value,min,max)=>Math.min(max,Math.max(min,value));
       const has=(object,key)=>Object.prototype.hasOwnProperty.call(object,key);
       const uid=()=>`${Date.now().toString(36)}-${Math.random().toString(36).slice(2,8)}`;
@@ -786,6 +851,11 @@
         weightGoal:70,
         weights:[],
         alcohol:{},
+        alcoholSettings:{
+          baseline:3.5,        // was du üblicherweise am Tag getrunken hast
+          kcalPerDrink:215,    // eine Halbe Bier
+          drinkLabel:'Halbe Bier (0,5 l)'
+        },
         strength:{
           setup:false,
           startDate:null,
@@ -830,6 +900,12 @@
           }
         });
         base.weights=[...weightMap.values()].sort((a,b)=>a.date.localeCompare(b.date));
+        const drinkSettings=raw.alcoholSettings&&typeof raw.alcoholSettings==='object'?raw.alcoholSettings:{};
+        base.alcoholSettings={
+          baseline:clamp(Number(drinkSettings.baseline)||3.5,0,30),
+          kcalPerDrink:clamp(Math.round(Number(drinkSettings.kcalPerDrink)||215),20,900),
+          drinkLabel:String(drinkSettings.drinkLabel||'Halbe Bier (0,5 l)').slice(0,40)
+        };
         if(raw.alcohol&&typeof raw.alcohol==='object'){
           Object.entries(raw.alcohol).forEach(([date,value])=>{
             const drinks=Number(value);
@@ -1008,6 +1084,81 @@
         }));
         return best;
       };
+      /* Der Zähler läuft ab Mitternacht nach dem letzten Trinktag.
+         Wurde heute getrunken, steht er auf null – genau das ist der Punkt. */
+      const lastDrinkDate=()=>{
+        const days=Object.keys(state.alcohol).filter(date=>state.alcohol[date]>0).sort();
+        return days.length?days[days.length-1]:null;
+      };
+      const soberSince=()=>{
+        const last=lastDrinkDate();
+        if(!last) return null;
+        const start=dateFromIso(addDays(last,1));
+        start.setHours(0,0,0,0);
+        return start;
+      };
+      const soberDuration=()=>{
+        const start=soberSince();
+        if(!start) return null;
+        const ms=Date.now()-start.getTime();
+        if(ms<0) return {ms:0,days:0,hours:0,minutes:0,seconds:0,totalHours:0,resetToday:true};
+        return {
+          ms,
+          days:Math.floor(ms/86400000),
+          hours:Math.floor(ms/3600000)%24,
+          minutes:Math.floor(ms/60000)%60,
+          seconds:Math.floor(ms/1000)%60,
+          totalHours:ms/3600000,
+          resetToday:false
+        };
+      };
+      const milestoneProgress=()=>{
+        const duration=soberDuration();
+        if(!duration) return null;
+        const done=SOBER_MILESTONES.filter((_,index)=>MILESTONE_HOURS[index]<=duration.totalHours);
+        const nextIndex=done.length;
+        const next=SOBER_MILESTONES[nextIndex]||null;
+        const from=nextIndex?MILESTONE_HOURS[nextIndex-1]:0;
+        const to=next?MILESTONE_HOURS[nextIndex]:from;
+        return {
+          duration,
+          reached:done,
+          last:done.length?done[done.length-1]:null,
+          next,
+          nextIn:next?Math.max(0,to-duration.totalHours):0,
+          ratio:next?clamp((duration.totalHours-from)/(to-from),0,1):1
+        };
+      };
+      /* Ersparnis gegenüber dem, was sonst getrunken worden wäre.
+         Nur ausdrücklich bestätigte Tage zählen – ein fehlender Eintrag
+         ist keine Aussage. */
+      const alcoholSavings=(from=null)=>{
+        const {baseline,kcalPerDrink}=state.alcoholSettings;
+        let drinksSaved=0,daysCounted=0,drinksHad=0;
+        Object.entries(state.alcohol).forEach(([date,count])=>{
+          if(!validDate(date)||date>today) return;
+          if(from&&date<from) return;
+          daysCounted++;
+          drinksHad+=count;
+          drinksSaved+=baseline-count;
+        });
+        const kcal=drinksSaved*kcalPerDrink;
+        return {
+          drinksSaved,
+          drinksHad,
+          daysCounted,
+          kcal,
+          fatKg:kcal/7000,        // grobe Faustzahl für ein Kilo Körperfett
+          money:drinksSaved*1.2   // Richtwert pro Bier
+        };
+      };
+      /* Die Zahl, die zählt: was seit dem letzten Getränk zusammengekommen ist.
+         Die Gesamtbilanz über alle Tage vermischt sonst die Zeit davor mit
+         hinein und suggeriert eine Ersparnis, wo sich nichts geändert hat. */
+      const currentStreakSavings=()=>{
+        const last=lastDrinkDate();
+        return alcoholSavings(last?addDays(last,1):null);
+      };
       const explicitDryStreak=()=>{
         let cursor=today;
         let count=0;
@@ -1044,6 +1195,44 @@
         return {breathDone,strengthDue,strengthDone,total,done,percent:Math.round(done/total*100)};
       };
 
+      const renderSoberCard=()=>{
+        const progress=milestoneProgress();
+        if(!progress){
+          return `<article class="sober-card empty-state">
+            <div class="eyebrow">Trocken-Zähler</div>
+            <h2>Noch nicht gestartet</h2>
+            <p>Sobald du einen Tag mit Alkohol einträgst, beginnt der Zähler zu laufen — und zeigt dir, was sich im Körper tut.</p>
+            <button class="button secondary small" type="button" data-nav="log">Zum Check-in</button>
+          </article>`;
+        }
+        const {duration,last,next,ratio}=progress;
+        const heute=has(state.alcohol,today)&&state.alcohol[today]>0;
+        return `<article class="sober-card ${heute?'reset':''}">
+          <div class="sober-head"><div class="eyebrow">${heute?'Heute zurückgesetzt':'Trocken seit'}</div><button class="icon-button" type="button" data-nav="log" aria-label="Check-in eintragen">+</button></div>
+          <div class="sober-clock" id="soberClock">${soberClockMarkup(duration)}</div>
+          ${next?`<div class="sober-next">
+            <div class="sober-bar"><i style="width:${(ratio*100).toFixed(1)}%"></i></div>
+            <p><strong>Als Nächstes:</strong> ${next.title} — ${formatMilestoneGap(progress.nextIn)}</p>
+          </div>`:'<p class="sober-next"><strong>Alle Meilensteine erreicht.</strong> Ab hier zählt nur noch, dass es so bleibt.</p>'}
+          ${last?`<div class="sober-last"><span>Zuletzt erreicht</span><strong>${last.title}</strong><small>${last.body}</small></div>`:''}
+        </article>`;
+      };
+      const soberClockMarkup=duration=>{
+        if(duration.resetToday||duration.ms===0) return `<strong>0</strong><span>Tage</span><em>Der Zähler startet um Mitternacht neu.</em>`;
+        return `<strong>${duration.days}</strong><span>${duration.days===1?'Tag':'Tage'}</span><em>${String(duration.hours).padStart(2,'0')} h ${String(duration.minutes).padStart(2,'0')} min ${String(duration.seconds).padStart(2,'0')} s</em>`;
+      };
+      const formatMilestoneGap=hours=>{
+        if(hours<1) return 'in weniger als einer Stunde';
+        if(hours<48) return `in ${Math.ceil(hours)} Stunden`;
+        return `in ${Math.ceil(hours/24)} Tagen`;
+      };
+      // Nur die Ziffern nachziehen, nicht die ganze Ansicht neu bauen
+      const tickSoberClock=()=>{
+        const element=document.getElementById('soberClock');
+        if(!element) return;
+        const duration=soberDuration();
+        if(duration) element.innerHTML=soberClockMarkup(duration);
+      };
       const renderTop=()=>{
         const date=dateFromIso(today);
         document.getElementById('topDate').innerHTML=`<strong>${date.toLocaleDateString('de-AT',{weekday:'long',day:'2-digit',month:'long'})}</strong><span>${date.getFullYear()} · lokal gespeichert</span>`;
@@ -1072,6 +1261,7 @@
         }).join(' · ');
         const strengthCopy=!state.strength.setup?'Ein kurzer Einstiegstest baut deinen persönlichen Startpunkt.':status.strengthDue?planLine():`Nächste Krafteinheit ${formatDate(nextStrengthDate(),{weekday:'long',day:'2-digit',month:'short'})}. Erholung ist Teil des Plans.`;
         const alcoholText=has(state.alcohol,today)?(state.alcohol[today]===0?'Trocken bestätigt':`${state.alcohol[today]} Drinks`):'Noch kein Check-in';
+        const savings=currentStreakSavings();
         document.getElementById('todayView').innerHTML=`
           <div class="hero-grid">
             <article class="hero-main">
@@ -1109,10 +1299,14 @@
             </div>
           </section>
 
+          <section class="section-block">
+            ${renderSoberCard()}
+          </section>
+
           <div class="micro-grid">
             <article class="micro-card"><span>Atem-Serie</span><strong>${breathStreak()} Tage</strong><small>Heute offen zu lassen bricht die Serie erst morgen.</small></article>
             <article class="micro-card"><span>Längste Retention</span><strong>${best.seconds?formatDuration(best.seconds):'–'}</strong><small>${best.date?`Runde ${best.round} · ${formatDate(best.date)}`:'Noch keine Session abgeschlossen.'}</small></article>
-            <article class="micro-card"><span>Trocken bestätigt</span><strong>${explicitDryStreak()} Tage</strong><small>Nur ausdrücklich bestätigte Tage werden gezählt.</small></article>
+            <article class="micro-card"><span>Gespart</span><strong>${savings.kcal>0?Math.round(savings.kcal).toLocaleString('de-AT'):'0'} kcal</strong><small>${savings.kcal>0?`Rechnerisch ${savings.fatKg.toFixed(1)} kg Körperfett.`:'Sobald du Tage bestätigst, zählt es hier mit.'}</small></article>
           </div>`;
       };
 
@@ -1304,6 +1498,7 @@
             <div class="panel-head"><div><div class="kicker">Rekorde</div><h2>Beste Sätze</h2><p>Der stärkste einzelne Satz je Übung.</p></div></div>
             <div class="record-grid">${Object.entries(bests).map(([kind,record])=>`<div class="record"><span>${EXERCISES[kind].label}</span><strong>${formatAmount(kind,record.value)}</strong><small>${formatDate(record.date,{day:'2-digit',month:'short',year:'2-digit'})}</small></div>`).join('')}</div>
           </section>`:''}
+          ${renderSoberPanel()}
           <div class="panel-grid" style="margin-top:14px">
             <section class="panel wide">
               <div class="panel-head"><div><div class="kicker">Gewicht</div><h2>${weight?weight.value.toFixed(1)+' kg':'Noch kein Wert'}</h2><p>${delta===null?'Noch kein belastbarer 7-Tage-Vergleich.':`${delta>0?'+':''}${delta.toFixed(1)} kg gegenüber mindestens sieben Tagen zuvor.`}</p></div><button class="button ghost small" type="button" data-nav="log">Eintragen</button></div>
@@ -1324,6 +1519,42 @@
           </div>`;
       };
 
+      const renderSoberPanel=()=>{
+        const progress=milestoneProgress();
+        const savings=currentStreakSavings();
+        const lifetime=alcoholSavings();
+        const settings=state.alcoholSettings;
+        const total=Object.keys(state.alcohol).length;
+        if(!total) return '';
+        const reachedCount=progress?progress.reached.length:0;
+        const kcal=Math.max(0,savings.kcal);
+        return `
+          <section class="panel wide" style="margin-top:14px">
+            <div class="panel-head"><div><div class="kicker">Ohne Alkohol</div><h2>Was du dir sparst</h2><p>Seit dem letzten Getränk, gerechnet gegen deine übliche Menge von ${String(settings.baseline).replace('.',',')} × ${settings.drinkLabel} am Tag.</p></div><button class="button ghost small" type="button" data-nav="log">Anpassen</button></div>
+            <div class="saving-grid">
+              <div class="saving big"><span>Kalorien nicht getrunken</span><strong>${Math.round(kcal).toLocaleString('de-AT')}</strong><small>${savings.drinksSaved>0?`${Math.round(savings.drinksSaved)} Getränke über ${savings.daysCounted} Tage`:'läuft ab dem ersten trockenen Tag'}</small></div>
+              <div class="saving"><span>Als Körperfett</span><strong>${savings.fatKg>0?savings.fatKg.toFixed(1).replace('.',','):'0,0'} kg</strong><small>Faustzahl 7.000 kcal je Kilo — der Körper rechnet nicht so glatt</small></div>
+              <div class="saving"><span>Nicht ausgegeben</span><strong>${savings.money>0?Math.round(savings.money):0} €</strong><small>Richtwert 1,20 € je Getränk</small></div>
+            </div>
+            ${lifetime.daysCounted>savings.daysCounted?`<p class="muted" style="font-size:11px;line-height:1.55;margin-top:14px">Über alle ${lifetime.daysCounted} bestätigten Tage gerechnet: ${Math.round(Math.max(0,lifetime.kcal)).toLocaleString('de-AT')} kcal. Diese Bilanz enthält auch Tage, an denen du getrunken hast.</p>`:''}
+          </section>
+          <section class="panel wide" style="margin-top:14px">
+            <div class="panel-head"><div><div class="kicker">Im Körper</div><h2>Meilensteine</h2><p>${reachedCount} von ${SOBER_MILESTONES.length} erreicht. Typische Verläufe — jeder Körper hält sich an seinen eigenen Fahrplan.</p></div></div>
+            <ol class="milestones">
+              ${SOBER_MILESTONES.map((item,index)=>{
+                const hours=MILESTONE_HOURS[index];
+                const done=progress&&progress.duration.totalHours>=hours;
+                const isNext=progress&&progress.next===item;
+                const label=hours<48?`${hours} h`:`${Math.round(hours/24)} Tage`;
+                return `<li class="milestone ${done?'done':''} ${isNext?'next':''}">
+                  <div class="milestone-mark">${done?'✓':label}</div>
+                  <div><h3>${item.title}</h3><p>${item.body}</p>${isNext?`<span class="milestone-eta">${formatMilestoneGap(progress.nextIn)}</span>`:''}</div>
+                </li>`;
+              }).join('')}
+            </ol>
+            <div class="safety-note" style="margin-top:18px">Wenn beim Aufhören Zittern, Herzrasen, starkes Schwitzen oder Verwirrtheit auftreten: das ärztlich abklären lassen. Bei täglichem Konsum ist schrittweises Reduzieren meist sicherer als der harte Schnitt.</div>
+          </section>`;
+      };
       const renderLog=()=>{
         const weights=[...state.weights].reverse().slice(0,12);
         const alcoholEntries=Object.entries(state.alcohol).sort(([a],[b])=>b.localeCompare(a)).slice(0,12);
@@ -1350,6 +1581,24 @@
                 </div>
                 <div class="form-actions"><button class="button" type="submit">Check-in speichern</button><button class="button ghost" type="button" data-action="dry-today">Heute trocken</button></div>
               </form>
+              <details class="drink-settings">
+                <summary>Referenzwerte anpassen</summary>
+                <p class="muted" style="font-size:12px;line-height:1.55;margin:12px 0 14px">Die Ersparnis wird gegen das gerechnet, was du sonst getrunken hättest. Je ehrlicher der Ausgangswert, desto belastbarer die Zahl.</p>
+                <form id="drinkSettingsForm">
+                  <div class="form-grid">
+                    <div class="field"><label for="drinkBaseline">Üblich pro Tag</label><input id="drinkBaseline" type="number" min="0" max="30" step="0.5" value="${state.alcoholSettings.baseline}" inputmode="decimal"></div>
+                    <div class="field"><label for="drinkKcal">Kalorien je Getränk</label><input id="drinkKcal" type="number" min="20" max="900" step="5" value="${state.alcoholSettings.kcalPerDrink}" inputmode="numeric"></div>
+                    <div class="field full"><label for="drinkLabel">Bezeichnung</label><select id="drinkLabel">${[
+                      {label:'Halbe Bier (0,5 l)',kcal:215},
+                      {label:'Seidl Bier (0,3 l)',kcal:129},
+                      {label:'Flasche Bier (0,33 l)',kcal:142},
+                      {label:'Glas Wein (0,2 l)',kcal:160},
+                      {label:'Schnaps (2 cl)',kcal:45}
+                    ].map(item=>`<option value="${item.kcal}" ${state.alcoholSettings.drinkLabel===item.label?'selected':''} data-label="${item.label}">${item.label} · ${item.kcal} kcal</option>`).join('')}</select></div>
+                  </div>
+                  <div class="form-actions"><button class="button secondary small" type="submit">Werte speichern</button></div>
+                </form>
+              </details>
             </section>
             <section class="panel">
               <div class="panel-head"><div><div class="kicker">Gewichtsverlauf</div><h2>Letzte Messungen</h2></div></div>
@@ -2080,12 +2329,29 @@
           if(Number.isFinite(goal)&&goal>=30&&goal<=300) state.weightGoal=Math.round(goal*10)/10;
           saveState();renderAll();showToast(existing?'Messung aktualisiert.':'Messung gespeichert.');
         }
+        if(event.target.id==='drinkSettingsForm'){
+          const select=document.getElementById('drinkLabel');
+          const baseline=Number(String(document.getElementById('drinkBaseline').value).replace(',','.'));
+          const kcal=Number(document.getElementById('drinkKcal').value);
+          if(!Number.isFinite(baseline)||baseline<0||baseline>30){showToast('Bitte die übliche Menge prüfen.');return}
+          if(!Number.isFinite(kcal)||kcal<20||kcal>900){showToast('Bitte den Kalorienwert prüfen.');return}
+          state.alcoholSettings.baseline=Math.round(baseline*2)/2;
+          state.alcoholSettings.kcalPerDrink=Math.round(kcal);
+          state.alcoholSettings.drinkLabel=select.options[select.selectedIndex].dataset.label;
+          saveState();renderAll();showToast('Referenzwerte gespeichert.');
+        }
         if(event.target.id==='alcoholForm'){
           const date=document.getElementById('alcoholDate').value;
           const value=Number(document.getElementById('alcoholValue').value);
           if(!validDate(date)||!Number.isFinite(value)||value<0||value>100){showToast('Bitte Datum und Anzahl prüfen.');return}
           state.alcohol[date]=Math.round(value);
           saveState();renderAll();showToast(value===0?'Trockener Tag bestätigt.':'Check-in gespeichert.');
+        }
+      });
+      document.addEventListener('change',event=>{
+        // Getränkeauswahl zieht den passenden Kalorienwert nach
+        if(event.target.id==='drinkLabel'){
+          document.getElementById('drinkKcal').value=event.target.value;
         }
       });
       document.addEventListener('input',event=>{
@@ -2208,6 +2474,10 @@
         const current=iso();
         if(current!==today){today=current;renderAll()}
       },60000);
+      // Sekundentakt nur für die Ziffern des Trocken-Zählers
+      setInterval(()=>{
+        if(document.visibilityState==='visible'&&activeView==='today') tickSoberClock();
+      },1000);
       if('serviceWorker' in navigator&&location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
       // Ohne diese Bitte darf iOS den lokalen Speicher nach längerer Nichtnutzung räumen.
       if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{});
